@@ -26,6 +26,8 @@
 
 确定性 helper 使用 `ath.case-design.draft.v2` 和 `ath.case-design.outbox.v2`。旧格式的未结束任务按其原包与账本查询原回执。API 草稿二选一：`readiness:'proposal'` 保留业务字段和非空 missing；或 `readiness:'providedExecutable'`，带完整 `providedContent`、`sourceDescription` 和显式 `parentMapping:'selectedScenario'`。providedContent 必须包含原 scenarioId、dslVersion、variables、steps、cleanup 及官方要求字段。仅真实父回执 scenarioId 替换进入待审写入，其余完整保留；sourceScenarioId、来源说明和规范 JSON 摘要另存 outbox.apiSources。该摘要不是用户原文件字节 hash，也不是外发许可证明。空 assertions 是可保存的草稿，不擅自加 status200；服务端执行资格和批准另判。
 
+API 内容的当前投影从平台拥有的 DSL 结构生成，用于校验原生用户提供的完整内容、兼容写入口中的 API 内容分支及资产回执。Multipart 文件部件只使用已登记文件的稳定引用；保持提供的请求部件与清理配置，不代跑请求。平台继续核对文件归属和读取权限。
+
 结构快照由 hash 校验的开发导入器从 `4fd2daf7-e5e4-493d-90ac-53ad642cc09e` 复制，包含真实 apiCaseContentSchema。运行时不跨仓 import、不动态拉 Schema；不运行用户提供的 SQL/script/URL。JSON Schema 结构不能取代服务端 refine/权限/CAS；本地另核 stepId/cleanupStepId 唯一。秘密拒绝由宿主 ResultPort 在落盘/发送前执行，不把秘密藏进 DSL。
 
 已有草稿节点的 existing 必须带 action:reference/revise。reference 只 GET 并核对原 revision/rowVersion/内容与归属，不为整理子用例无谓改写父级；revise 才写新修订。修改父级可能令子项评审/行基准变化，应读取实际新上下文并比较，不让工具自动把新基准套到旧草稿。UI 内容的未知字段严格拒绝，不先丢字段再提交。

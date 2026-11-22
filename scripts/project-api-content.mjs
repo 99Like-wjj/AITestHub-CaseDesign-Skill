@@ -43,7 +43,12 @@ const schema = z.toJSONSchema(apiCaseContentSchema, {
   io: 'input',
   reused: 'ref',
 });
-const sourceFiles = ['domain.ts', 'base.ts', 'source-links.ts'];
+const sourceFiles = [
+  'domain.ts',
+  'base.ts',
+  'source-links.ts',
+  'api-multipart.ts',
+];
 const sourceHashes = Object.fromEntries(
   await Promise.all(
     sourceFiles.map(async (name) => [
