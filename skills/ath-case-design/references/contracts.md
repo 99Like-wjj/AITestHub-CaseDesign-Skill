@@ -1,6 +1,18 @@
 # 业务契约与提交
 
-兼容快照：ath.contracts.v1，ath.asset-changes.v1，2026-11-13 当前平台 Schema。工具须实际可用；本文件不是 MCP 客户端实现。宿主工具命名由 adapter 映射，不设任意 HTTP/SQL 通道。
+发布包保留 `ath.contracts.v1`、`ath.asset-changes.v1` 及原固定 helper 结构快照。使用实际宿主发现的官方 MCP 工具和当前 Schema。宿主工具命名由 adapter 映射，授权和校验由平台处理。
+
+## 当前宿主原生工具
+
+适用于宿主实际开放并识别下列 `ath_assets` 操作时。`projectId` 始终写在外层。`input` 的 `kind` 与 `requirementVersionId` 来自已明确的目标范围。
+
+- `list-coverage-checkpoints` 读取已确认验收点。核对返回的 `id`、`rowVersion`、`scenarioId`、`source` 和 `caseIds`。依据和关联的确认需要分别成立。
+- `save-coverage-checkpoint` 仅用于经明确确认的验收点及关联。`input` 包含 `commandId`、目标类型和版本、`title`、`source`、`scenarioId`（无场景时为 null）和 `caseIds`。更新携带原 `checkpointId` 及当前 `rowVersion`。按实际回执报告变更。
+- `create-scoped-case` 提交当前范围内的待评审用例。`input` 包含 `commandId`、`kind`、`requirementVersionId`、`scenario` 和完整 `content`。复用场景时提交真实 `scenarioId`。选择新增场景时提交 `title`、`objective`、`sharedPreconditions`、`basisRefs`，存在多个历史归属时按明确选择传 `setId`。平台绑定真实场景。首条成功保存时如缺底层归属，平台在同一事务建立默认归属、场景和用例。由同一命令中的 `checkpoint:{id,rowVersion}` 建立确切已确认验收点关联。UI 评审补充的新用例可携带 `supplementOrigin`，字段和语义见「意见与修订」中的覆盖缺口小节。
+
+固定本次真实命令、payload 与目标范围后提交。未知时使用 `ath_operation_status/get` 查询原 `assets.create-scoped-case` 或 `assets.coverage-checkpoint-save` 的同一 `commandId`。所需操作缺失时保留草稿。已有兼容工具可维护明确的已有资产，原子首写、验收点关联和结构化补充来源仍等待可用的对应能力。编译 helper 沿原固定结构快照工作，新增原生操作由当前宿主调用。
+
+## 兼容工具与确定性 helper
 
 - `ath_assets/list`：`{op:'list',projectId,input:{kind,requirementVersionId?,setId?,includeRemoved?,includeArchivedRequirements?}}`。
 - `ath_assets/get`：`{op:'get',projectId,id}`，读取 asset 及修订。
@@ -10,9 +22,9 @@
 - `revise`：`{op:'revise',projectId,id,input:{commandId,baseRevisionId,rowVersion,content}}`，生成不可变新修订。
 - `submit`：input 为 ath.asset-changes.v1，submissionId、kind、projectId、requirementVersionId、mode、operations、baseRevisionMap；逐项 accepted/rejected，absenceDeletes:false。
 
-不调用虚构的 ath_assets.prepare/commit/receipt。本版 helper 用 create-set→create-scenario→create-case 顺序：依靠实际回执 ID 形成子项 payload，不在严格 UUID 内容字段塞 localId/假 UUID。修改保留真实 ID 和原 revision/rowVersion。API 内容必须符合固定官方 Schema，缺资料只能 proposal。
+确定性 helper 沿明示的 `create-set` → `create-scenario` → `create-case` 顺序处理原契约及其 outbox，子项使用实际回执父 ID。严格 UUID 字段使用真实身份，保持原平台授权。修改保留真实 ID 和原 revision/rowVersion。API 内容必须符合固定官方 Schema，缺资料只能 proposal。
 
-0.1.1 使用 `ath.case-design.draft.v2`/`ath.case-design.outbox.v2`，不默默解释旧版本账本。未结束的旧任务用保留的 0.1.0 原包恢复，不能向新 helper 换 ID 重发旧未知写。API 草稿二选一：`readiness:'proposal'` 保留业务字段和非空 missing；或 `readiness:'providedExecutable'`，带完整 `providedContent`、`sourceDescription` 和显式 `parentMapping:'selectedScenario'`。providedContent 必须包含原 scenarioId、dslVersion、variables、steps、cleanup 及官方要求字段。仅真实父回执 scenarioId 替换进入待审写入，其余完整保留；sourceScenarioId、来源说明和规范 JSON 摘要另存 outbox.apiSources。该摘要不是用户原文件字节 hash，也不是外发许可证明。空 assertions 是可保存的草稿，不擅自加 status200；服务端执行资格和批准另判。
+确定性 helper 使用 `ath.case-design.draft.v2` 和 `ath.case-design.outbox.v2`。旧格式的未结束任务按其原包与账本查询原回执。API 草稿二选一：`readiness:'proposal'` 保留业务字段和非空 missing；或 `readiness:'providedExecutable'`，带完整 `providedContent`、`sourceDescription` 和显式 `parentMapping:'selectedScenario'`。providedContent 必须包含原 scenarioId、dslVersion、variables、steps、cleanup 及官方要求字段。仅真实父回执 scenarioId 替换进入待审写入，其余完整保留；sourceScenarioId、来源说明和规范 JSON 摘要另存 outbox.apiSources。该摘要不是用户原文件字节 hash，也不是外发许可证明。空 assertions 是可保存的草稿，不擅自加 status200；服务端执行资格和批准另判。
 
 结构快照由 hash 校验的开发导入器从 `4fd2daf7-e5e4-493d-90ac-53ad642cc09e` 复制，包含真实 apiCaseContentSchema。运行时不跨仓 import、不动态拉 Schema；不运行用户提供的 SQL/script/URL。JSON Schema 结构不能取代服务端 refine/权限/CAS；本地另核 stepId/cleanupStepId 唯一。秘密拒绝由宿主 ResultPort 在落盘/发送前执行，不把秘密藏进 DSL。
 

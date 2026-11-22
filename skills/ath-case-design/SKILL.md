@@ -3,16 +3,16 @@ name: ath-case-design
 description: 根据明确引用的需求、原型和知识设计业务测试点、类型独立的 UI/API 场景与用例，整理人工既有用例，并逐条回应评审意见。需要生成、整理或优化 AITestHub 用例时使用；不执行测试或自行批准。
 license: MIT
 metadata:
-  version: "0.1.5"
+  version: "0.1.6"
 ---
 
 # AITestHub 用例设计
 
 由当前 AI 理解需求、设计覆盖和判断缺口。确定性 helper 只校验、映射、保存草稿及提交账本；不能替你判断业务预期正确或已经评审通过。
 
-先明确目标项目、需求版本、本次 UI/API 范围和已许可资料。读取 [业务规则](references/business-rules.md)，再按任务选择：
+先明确目标项目、确切需求版本、本次 UI/API 范围和已许可资料。在已有业务场景内整理或补充用例，确有独立覆盖才提议新增场景。读取 [业务规则](references/business-rules.md)，再按任务选择：
 
-- 从需求生成：读取 [覆盖与资料](references/coverage.md)，输出测试点、场景、具体用例、依据和缺口。
+- 从需求生成或核对覆盖：读取 [覆盖与资料](references/coverage.md)，输出测试点、场景、用例、依据和缺口。覆盖核对依据已确认验收点。
 - 整理既有用例或提交草稿：读取 [资产契约](references/contracts.md)，保留身份/基准，增量与完整集合缺席均不删除。
 - 按评审意见优化：读取 [意见处理](references/review.md)，分清原意见修订、修改后新修订和实际状态。
 
