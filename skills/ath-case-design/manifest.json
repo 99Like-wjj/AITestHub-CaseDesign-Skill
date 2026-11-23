@@ -1,7 +1,7 @@
 {
   "schemaVersion": "ath.skill-manifest.v1",
   "skillId": "ath-case-design",
-  "skillVersion": "0.1.6",
+  "skillVersion": "0.1.7",
   "compatibleContracts": [
     "ath.contracts.v1"
   ],
@@ -30,6 +30,7 @@
     "provided-api-content-submission",
     "source-opinion-to-actual-written-revision-cas",
     "ui-business-steps",
+    "ui-business-assertions-and-evidence-hints",
     "official-mcp-ui-meeting-handoff-and-reply"
   ],
   "outsideScope": [
@@ -74,15 +75,23 @@
         "packages/contracts/src/source-links.ts": "cb25ac787738dcd385f2fbd41dc799d9fae2ef4706ff7c479b5aae7be30ea07d",
         "packages/contracts/src/api-multipart.ts": "e2c6206ff50e822a2fd37b086516d795abe9d5c645a5d561ae8572c33806ab2b"
       }
+    },
+    "currentUiContent": {
+      "sha256": "4c058e47a5cd3d7cb2ecfd6bbf4c699a7bb11f5c262c1b936c02e7e28eaa8896",
+      "component": "domain.uiCaseContentSchema",
+      "sourceHashes": {
+        "packages/contracts/src/domain.ts": "1c9f682d5e673657bf65d2501cf185e67c8b62f9bb290cf81910e9a4aa115a8c",
+        "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847"
+      }
     }
   },
   "files": {
-    "SKILL.md": "389afc0eef70c1e0bc11260c98d7a55af3beede3875f3dc4becba15db3a94245",
+    "SKILL.md": "d9956291eaf65692eb51e53fe7cd405770cc7973c5c55e4816d263589c34763e",
     "agents/openai.yaml": "18d77bf2fb509f9244684f84c8eeb7f22b5c53b4fbeb7967fbb5028173573cbe",
-    "references/business-rules.md": "785e4c0e8fba1483b2d92db1b6ca39aeaa5ac388721ec9fe9fcf615d529dabf0",
-    "references/coverage.md": "a7bc8714172cba9b3c21c4b4f659f99bbbdc2a81ddb81ce465563ae42ccb27af",
-    "references/contracts.md": "e1619898b780a8d89b2100ff9f1e221bd04a9b2313bc8b32d009befcd3e7708c",
-    "references/review.md": "e5e7c8c6b73abd74844a135f07c139fc46b8a1297c939bc8eb10d7c7ed1f4098",
+    "references/business-rules.md": "7c258496fa4923d9b97e63df8fc04bf40264ed99e7f8382fc47a6f0a15845701",
+    "references/coverage.md": "f69e80cd108a7a2e3875d028330f8c3d44443d218500276304218b14aa54ff19",
+    "references/contracts.md": "6fa5425199a0fe841dc36571300d34d222aa3a599d5cd014bb3029de3ad481cf",
+    "references/review.md": "7817f4a698a8ddcffd26d0d8ad42e6f62de4fc0aea75b6731f26b94b56cd342a",
     "host-adapters/local.md": "d4e5a4e0ed55583818757672cf5664a77b10581b597258f04a323182f1cc81f6",
     "host-adapters/platform.md": "a8e0a84d6d4728f46964489ce8ad9fe177bdc9145e9f9c49d1cb9fbd6829c69d",
     "LICENSE": "2459c1991d3bae5c6185f6b7a79520093beef2aff40ef1f140258eec9ad9764e"

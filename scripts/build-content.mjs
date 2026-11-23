@@ -44,10 +44,24 @@ const publishedBytes = await readFile(
   resolve(root, 'src/published-contracts.json'),
 );
 const published = JSON.parse(publishedBytes.toString('utf8'));
-const apiContentBytes = await readFile(
-  resolve(root, 'src/api-content.contract.json'),
-);
-const apiContent = JSON.parse(apiContentBytes.toString('utf8'));
+async function readCaseContract(name) {
+  const filename = `${name}-content.contract.json`;
+  const bytes = await readFile(resolve(root, 'src', filename));
+  const { component, sourceHashes } = JSON.parse(bytes.toString('utf8'));
+  return {
+    filename,
+    bytes,
+    provenance: {
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      component,
+      sourceHashes,
+    },
+  };
+}
+const [apiContent, uiContent] = await Promise.all([
+  readCaseContract('api'),
+  readCaseContract('ui'),
+]);
 const manifest = {
   schemaVersion: 'ath.skill-manifest.v1',
   skillId: 'ath-case-design',
@@ -73,6 +87,7 @@ const manifest = {
     'provided-api-content-submission',
     'source-opinion-to-actual-written-revision-cas',
     'ui-business-steps',
+    'ui-business-assertions-and-evidence-hints',
     'official-mcp-ui-meeting-handoff-and-reply',
   ],
   outsideScope: [
@@ -97,11 +112,8 @@ const manifest = {
     sha256: createHash('sha256').update(publishedBytes).digest('hex'),
     sourceFileHashes: published.provenance.files,
     sourceHashes: published.provenance.sourceHashes,
-    currentApiContent: {
-      sha256: createHash('sha256').update(apiContentBytes).digest('hex'),
-      component: apiContent.component,
-      sourceHashes: apiContent.sourceHashes,
-    },
+    currentApiContent: apiContent.provenance,
+    currentUiContent: uiContent.provenance,
   },
   files: hashes,
 };
@@ -128,9 +140,10 @@ if (process.argv.includes('--check')) {
     resolve(root, 'dist/src/published-contracts.json'),
     publishedBytes,
   );
-  await writeFile(
-    resolve(root, 'dist/src/api-content.contract.json'),
-    apiContentBytes,
+  await Promise.all(
+    [apiContent, uiContent].map(({ filename, bytes }) =>
+      writeFile(resolve(root, 'dist/src', filename), bytes),
+    ),
   );
   await writeFile(
     resolve(root, 'dist/rules.js'),

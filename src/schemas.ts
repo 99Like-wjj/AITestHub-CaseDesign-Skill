@@ -54,10 +54,26 @@ const uiStepsSchema = z
   .min(1)
   .max(100);
 
+const uiAssertionsSchema = z
+  .array(
+    z.strictObject({
+      id: z.string().min(1).max(200),
+      expected: z.string().trim().min(1).max(10_000),
+      evidenceHint: z.string().trim().min(1).max(2000).optional(),
+    }),
+  )
+  .min(1)
+  .max(100)
+  .refine(
+    (items) => new Set(items.map((item) => item.id)).size === items.length,
+    '业务断言标识不可重复',
+  );
+
 export const uiCaseDraftSchema = z.strictObject({
   ...caseFields,
   kind: z.literal('UI'),
   steps: uiStepsSchema.optional(),
+  assertions: uiAssertionsSchema.optional(),
   existing: existingBaseSchema.optional(),
 });
 export const apiProposalSchema = z.strictObject({
@@ -201,6 +217,7 @@ export const uiContentSchema = z.strictObject({
   testPoint: text,
   preconditions: z.array(z.string().max(10_000)).max(100),
   steps: uiStepsSchema.optional(),
+  assertions: uiAssertionsSchema.optional(),
   expected: text,
   basisRefs,
 });

@@ -4,6 +4,8 @@ Skill ID: ath-case-design. AI designs business coverage, independent scenarios/c
 
 The entry point and referenced runtime rules are under skills/ath-case-design/. They are implementation inputs retained with the source. Human review and visualization stay in AITestHub.
 
+Regenerate the UI or API content projection with `node scripts/project-case-content.mjs "<absolute platform source root>" UI` or use `API` for API content. This updates the matching content contract while preserving the original published tool snapshot. Rebuild and verify the package after checking the projection against the platform source.
+
     pnpm install --frozen-lockfile --ignore-scripts
     pnpm typecheck
     pnpm build

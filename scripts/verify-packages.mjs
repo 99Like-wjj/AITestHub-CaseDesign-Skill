@@ -81,10 +81,16 @@ for (const [name, content] of Object.entries(rules.skillContents)) {
     manifest.files[name],
   );
 }
-assert.equal(
-  await readFile(resolve(pkg, 'dist/src/published-contracts.json'), 'utf8'),
-  await readFile(resolve(root, 'src/published-contracts.json'), 'utf8'),
-);
+for (const filename of [
+  'published-contracts.json',
+  'api-content.contract.json',
+  'ui-content.contract.json',
+]) {
+  assert.deepEqual(
+    await readFile(resolve(pkg, 'dist/src', filename)),
+    await readFile(resolve(root, 'src', filename)),
+  );
+}
 assert.equal(
   await readFile(resolve(pkg, 'LICENSES/zod-4.6.7-LICENSE'), 'utf8'),
   await readFile(resolve(root, 'node_modules/zod/LICENSE'), 'utf8'),

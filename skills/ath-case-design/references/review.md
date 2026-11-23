@@ -2,9 +2,19 @@
 
 ## 独立会议评审
 
-当用户给出会议交接 ID 时，调用已配置的官方 MCP 中 ath_reviews 的 meeting-handoff，参数为 op、projectId、id（会议 ID）。只处理返回的明确意见、caseId 及轮次。同一用例涉及多条意见时，先合并考虑目标的修改范围，一次基于该用例的当前基准生成修订。保留基准发送前的实际读回和确切意见。若 baseChanged 为真，说明存在可能已写入的调整，先读原操作回执，只有原提交确实产生了待回应的修订时才关联该修订，其余情况由测试人员按当前基准补发意见。
+使用测试人员交接的项目及会议 ID，通过官方 MCP 调用 `ath_reviews meeting-handoff`，参数为 `op`、`projectId`、`id`。按返回的用例、意见、基准修订和轮次固定本次交接。测试人员未定稿的草稿和不在交接范围内的会话或用例不进入写入。
 
-真实修订沿 ath_assets revise 或 submit 写回后，按每个意见和用例分别调用 ath_reviews meeting-reply。外层传 op、projectId、id，输入传 commandId、caseId、opinionId、round、baseRevisionId、实际 revisionId、outcome 和 body。outcome 取 changed、retained 或 unaddressed，须说明变动、保留理由或实际缺口。保留原 commandId，未知结果使用 ath_operation_status 查询 reviews.meeting-reply 原回执。测试人员在 Web 复审并逐条批准。
+同一用例同一基准的多条意见在一份修订中处理。按 [覆盖与资料](references/coverage.md) 的 UI 用例正文要求补足目标用例的前置、参考操作、预期和取证要点。保留仍有效的断言 ID，增加真正独立的断言时给新的 ID。保留无关的场景、依据及断言，不为了回传说明制造空修订。评审建议涉及新增覆盖时另走补充用例流程。
+
+有实际改动时，用 `ath_assets revise` 提交当前用例的确切 `baseRevisionId`、`rowVersion` 和完整正文，保存原命令与实际修订回执。若交接的 `baseChanged` 为真，先读原命令回执确认同一交接确已写成待回应的修订。并发或资料变化导致其他新基准时，保留意见和冲突，交由测试人员按实际修订确认新一轮。写入未知用原 `commandId` 查 `assets.revise`。
+
+每条意见各调用 `ath_reviews meeting-reply`。外层传 `op`、`projectId`、会议 `id`，输入传 `commandId`、`caseId`、`opinionId`、`round`、`baseRevisionId`、实际 `revisionId`、`outcome` 和 `body`。
+
+- `changed` 说明哪个前置、动作或断言改了、修改依据和可核对的差异。
+- `retained` 说明原内容满足要求或应保留的依据。
+- `unaddressed` 说明未改原因、缺失事实或尚待验证内容。
+
+实际修订使用与这次交接匹配的正式回执。没有写入时，使用仍为当前的原基准回传 `retained` 或 `unaddressed`。多条意见可引用同一已确认的新修订，各项说明独立留存。提交后读回逐条状态。未知用原 `commandId` 查 `reviews.meeting-reply`；某条失败时已成功的说明保持原回执。测试人员在 Web 核对差异、确认解决或补改，并批准确切的当前修订。
 
 ## 评审范围内发现覆盖缺口
 

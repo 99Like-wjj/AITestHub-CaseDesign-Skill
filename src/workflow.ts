@@ -319,6 +319,7 @@ function callFor(
             testPoint: item.testPoint,
             preconditions: item.preconditions,
             ...(item.steps ? { steps: item.steps } : {}),
+            ...(item.assertions ? { assertions: item.assertions } : {}),
             expected: item.expected,
             basisRefs: item.basisRefs,
           });

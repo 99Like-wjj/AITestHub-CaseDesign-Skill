@@ -5,14 +5,14 @@ import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
-const workspace = process.argv[2];
-if (!workspace || !isAbsolute(workspace))
-  throw new Error('Pass the absolute AITestHub platform source root.');
+const [workspace, kind] = process.argv.slice(2);
+if (!workspace || !isAbsolute(workspace) || (kind !== 'UI' && kind !== 'API'))
+  throw new Error('Pass the absolute AITestHub source root and UI or API.');
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const localBuild = resolve(root, '.local-build');
 await mkdir(localBuild, { recursive: true });
-const output = await mkdtemp(resolve(localBuild, 'api-content-'));
+const output = await mkdtemp(resolve(localBuild, 'case-content-'));
 const source = resolve(workspace, 'packages/contracts/src');
 const definition = resolve(source, 'domain.ts');
 execFileSync(
@@ -34,20 +34,23 @@ execFileSync(
   { cwd: workspace, stdio: 'inherit' },
 );
 
-const { apiCaseContentSchema } = await import(
+const { apiCaseContentSchema, uiCaseContentSchema } = await import(
   pathToFileURL(resolve(output, 'domain.js')).href
 );
-const schema = z.toJSONSchema(apiCaseContentSchema, {
-  target: 'draft-2020-12',
-  unrepresentable: 'throw',
-  io: 'input',
-  reused: 'ref',
-});
+const api = kind === 'API';
+const schema = z.toJSONSchema(
+  api ? apiCaseContentSchema : uiCaseContentSchema,
+  {
+    target: 'draft-2020-12',
+    unrepresentable: 'throw',
+    io: 'input',
+    reused: 'ref',
+  },
+);
 const sourceFiles = [
   'domain.ts',
   'base.ts',
-  'source-links.ts',
-  'api-multipart.ts',
+  ...(api ? ['source-links.ts', 'api-multipart.ts'] : []),
 ];
 const sourceHashes = Object.fromEntries(
   await Promise.all(
@@ -60,11 +63,11 @@ const sourceHashes = Object.fromEntries(
   ),
 );
 const projection = {
-  component: 'domain.apiCaseContentSchema',
+  component: api ? 'domain.apiCaseContentSchema' : 'domain.uiCaseContentSchema',
   sourceHashes,
   schema,
 };
 await writeFile(
-  resolve(root, 'src/api-content.contract.json'),
+  resolve(root, `src/${kind.toLowerCase()}-content.contract.json`),
   JSON.stringify(projection, null, 2) + '\n',
 );

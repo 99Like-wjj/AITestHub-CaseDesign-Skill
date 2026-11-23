@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import snapshot from './published-contracts.json' with { type: 'json' };
 import currentApi from './api-content.contract.json' with { type: 'json' };
+import currentUi from './ui-content.contract.json' with { type: 'json' };
 import { CaseDesignError } from './ports.js';
 
 // Copied by the hash-checking development importer, never fetched at runtime.
@@ -14,57 +15,75 @@ const wrapperSchema = z.strictObject({
   anyOf: z.array(z.unknown()),
   $defs: z.record(z.string(), z.unknown()).optional(),
 });
-const apiContract = z.record(z.string(), z.unknown()).parse(currentApi.schema);
-const apiDefs = z.record(z.string(), z.unknown()).parse(apiContract.$defs);
-const apiReferencePrefix = 'currentApiContent_';
-
-function namespaceApiReferences(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(namespaceApiReferences);
+function namespaceReferences(value: unknown, prefix: string): unknown {
+  if (Array.isArray(value))
+    return value.map((item) => namespaceReferences(item, prefix));
   if (!value || typeof value !== 'object') return value;
   return Object.fromEntries(
     Object.entries(value).map(([key, part]) => [
       key,
       key === '$ref' && typeof part === 'string' && part.startsWith('#/$defs/')
-        ? `#/$defs/${apiReferencePrefix}${part.slice('#/$defs/'.length)}`
-        : namespaceApiReferences(part),
+        ? `#/$defs/${prefix}${part.slice('#/$defs/'.length)}`
+        : namespaceReferences(part, prefix),
     ]),
   );
 }
-const namespacedApiDefs = Object.fromEntries(
-  Object.entries(apiDefs).map(([key, value]) => [
-    `${apiReferencePrefix}${key}`,
-    namespaceApiReferences(value),
-  ]),
-);
-const apiLeaf = namespaceApiReferences(
-  Object.fromEntries(
-    Object.entries(apiContract).filter(
-      ([key]) => key !== '$schema' && key !== '$defs',
+function namespaceContentContract(raw: unknown, prefix: string) {
+  const contract = z.record(z.string(), z.unknown()).parse(raw);
+  const definitions = z
+    .record(z.string(), z.unknown())
+    .parse(contract.$defs ?? {});
+  const defs = Object.fromEntries(
+    Object.entries(definitions).map(([key, value]) => [
+      `${prefix}${key}`,
+      namespaceReferences(value, prefix),
+    ]),
+  );
+  const leaf = namespaceReferences(
+    Object.fromEntries(
+      Object.entries(contract).filter(
+        ([key]) => key !== '$schema' && key !== '$defs',
+      ),
     ),
-  ),
+    prefix,
+  );
+  return { leaf, defs };
+}
+const apiContent = namespaceContentContract(
+  currentApi.schema,
+  'currentApiContent_',
 );
-const apiContentMarker = z.object({
+const uiContent = namespaceContentContract(
+  currentUi.schema,
+  'currentUiContent_',
+);
+const caseContentMarker = z.object({
   properties: z.object({
-    kind: z.object({ const: z.literal('API') }),
-    dslVersion: z.object({ const: z.literal('ath.api-case.v1') }),
+    kind: z.object({ const: z.enum(['UI', 'API']) }),
+    scenarioId: z.object({}),
+    testPoint: z.object({}),
   }),
 });
-function currentApiLeaves(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(currentApiLeaves);
+function currentCaseLeaves(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(currentCaseLeaves);
   if (!value || typeof value !== 'object') return value;
-  if (apiContentMarker.safeParse(value).success) return apiLeaf;
+  const marker = caseContentMarker.safeParse(value);
+  if (marker.success)
+    return marker.data.properties.kind.const === 'UI'
+      ? uiContent.leaf
+      : apiContent.leaf;
   return Object.fromEntries(
-    Object.entries(value).map(([key, part]) => [key, currentApiLeaves(part)]),
+    Object.entries(value).map(([key, part]) => [key, currentCaseLeaves(part)]),
   );
 }
 function currentSchema(raw: unknown) {
   const projected = z
     .record(z.string(), z.unknown())
-    .parse(currentApiLeaves(raw));
+    .parse(currentCaseLeaves(raw));
   const defs = z.record(z.string(), z.unknown()).parse(projected.$defs ?? {});
   return z.fromJSONSchema({
     ...projected,
-    $defs: { ...defs, ...namespacedApiDefs },
+    $defs: { ...defs, ...apiContent.defs, ...uiContent.defs },
   } as Parameters<typeof z.fromJSONSchema>[0]);
 }
 function branchesFor(raw: unknown, op: string): Record<string, unknown>[] {

@@ -10,6 +10,8 @@
 - `save-coverage-checkpoint` 仅用于经明确确认的验收点及关联。`input` 包含 `commandId`、目标类型和版本、`title`、`source`、`scenarioId`（无场景时为 null）和 `caseIds`。更新携带原 `checkpointId` 及当前 `rowVersion`。按实际回执报告变更。
 - `create-scoped-case` 提交当前范围内的待评审用例。`input` 包含 `commandId`、`kind`、`requirementVersionId`、`scenario` 和完整 `content`。复用场景时提交真实 `scenarioId`。选择新增场景时提交 `title`、`objective`、`sharedPreconditions`、`basisRefs`，存在多个历史归属时按明确选择传 `setId`。平台绑定真实场景。首条成功保存时如缺底层归属，平台在同一事务建立默认归属、场景和用例。由同一命令中的 `checkpoint:{id,rowVersion}` 建立确切已确认验收点关联。UI 评审补充的新用例可携带 `supplementOrigin`，字段和语义见「意见与修订」中的覆盖缺口小节。
 
+新建或修订 UI 正文沿用 `title`、`testPoint`、`preconditions`、`steps`、`expected`、`basisRefs`，并填写 `assertions`。每条断言包含用例内稳定、唯一的 `id`、可判断的 `expected` 和说明要验证哪些事实的 `evidenceHint`。断言有 1–100 条，ID 最长 200 字符，预期最长 10,000 字符，取证要点最长 2,000 字符。整体预期概括主要效果，逐步预期在对理解有帮助时填写。原生范围新建由平台绑定父项，修订的完整内容带原 `scenarioId`。旧正文可能没有 `assertions` 或 `evidenceHint`，按原记录读取和比较，不补写历史快照。
+
 固定本次真实命令、payload 与目标范围后提交。未知时使用 `ath_operation_status/get` 查询原 `assets.create-scoped-case` 或 `assets.coverage-checkpoint-save` 的同一 `commandId`。所需操作缺失时保留草稿。已有兼容工具可维护明确的已有资产，原子首写、验收点关联和结构化补充来源仍等待可用的对应能力。编译 helper 沿原固定结构快照工作，新增原生操作由当前宿主调用。
 
 ## 兼容工具与确定性 helper
@@ -18,7 +20,7 @@
 - `ath_assets/get`：`{op:'get',projectId,id}`，读取 asset 及修订。
 - `create-set`：`{op,projectId,input:{commandId,kind,requirementVersionId,content:{title,basisRefs}}}`。
 - `create-scenario`：input 有 commandId/setId/content；content 含 kind/requirementVersionId/setId/title/objective/sharedPreconditions/basisRefs。
-- `create-case`：input 有 commandId/scenarioId/content；UI content 含 kind:'UI'/scenarioId/title/testPoint/preconditions/steps/expected/basisRefs。steps 按业务顺序，每步包含非空 action，以及可选的 expected。历史读取可能没有 steps，正式写入新建或修订时须提供。
+- `create-case`：input 有 commandId/scenarioId/content；UI content 使用上述完整 UI 正文和原 `scenarioId`。steps 按业务顺序，每步包含非空 action，以及可选的 expected。历史读取可能没有 steps，正式写入新建或修订时须提供。
 - `revise`：`{op:'revise',projectId,id,input:{commandId,baseRevisionId,rowVersion,content}}`，生成不可变新修订。
 - `submit`：input 为 ath.asset-changes.v1，submissionId、kind、projectId、requirementVersionId、mode、operations、baseRevisionMap；逐项 accepted/rejected，absenceDeletes:false。
 
@@ -26,7 +28,7 @@
 
 确定性 helper 使用 `ath.case-design.draft.v2` 和 `ath.case-design.outbox.v2`。旧格式的未结束任务按其原包与账本查询原回执。API 草稿二选一：`readiness:'proposal'` 保留业务字段和非空 missing；或 `readiness:'providedExecutable'`，带完整 `providedContent`、`sourceDescription` 和显式 `parentMapping:'selectedScenario'`。providedContent 必须包含原 scenarioId、dslVersion、variables、steps、cleanup 及官方要求字段。仅真实父回执 scenarioId 替换进入待审写入，其余完整保留；sourceScenarioId、来源说明和规范 JSON 摘要另存 outbox.apiSources。该摘要不是用户原文件字节 hash，也不是外发许可证明。空 assertions 是可保存的草稿，不擅自加 status200；服务端执行资格和批准另判。
 
-API 内容的当前投影从平台拥有的 DSL 结构生成，用于校验原生用户提供的完整内容、兼容写入口中的 API 内容分支及资产回执。Multipart 文件部件只使用已登记文件的稳定引用；保持提供的请求部件与清理配置，不代跑请求。平台继续核对文件归属和读取权限。
+UI 和 API 内容的当前投影从平台拥有的定义生成。UI 投影校验固定 helper 中的当前断言内容及资产回执。API 投影校验用户提供的完整内容、兼容写入口及资产回执。Multipart 文件部件只使用已登记文件的稳定引用；保持提供的请求部件与清理配置，不代跑请求。平台继续核对文件归属和读取权限。
 
 结构快照由 hash 校验的开发导入器从 `4fd2daf7-e5e4-493d-90ac-53ad642cc09e` 复制，包含真实 apiCaseContentSchema。运行时不跨仓 import、不动态拉 Schema；不运行用户提供的 SQL/script/URL。JSON Schema 结构不能取代服务端 refine/权限/CAS；本地另核 stepId/cleanupStepId 唯一。秘密拒绝由宿主 ResultPort 在落盘/发送前执行，不把秘密藏进 DSL。
 
