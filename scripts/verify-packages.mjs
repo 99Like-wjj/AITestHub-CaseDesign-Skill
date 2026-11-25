@@ -85,6 +85,7 @@ for (const filename of [
   'published-contracts.json',
   'api-content.contract.json',
   'ui-content.contract.json',
+  'current-asset.contract.json',
 ]) {
   assert.deepEqual(
     await readFile(resolve(pkg, 'dist/src', filename)),

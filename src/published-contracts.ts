@@ -2,6 +2,7 @@ import { z } from 'zod';
 import snapshot from './published-contracts.json' with { type: 'json' };
 import currentApi from './api-content.contract.json' with { type: 'json' };
 import currentUi from './ui-content.contract.json' with { type: 'json' };
+import currentAsset from './current-asset.contract.json' with { type: 'json' };
 import { CaseDesignError } from './ports.js';
 
 // Copied by the hash-checking development importer, never fetched at runtime.
@@ -49,10 +50,6 @@ function namespaceContentContract(raw: unknown, prefix: string) {
   );
   return { leaf, defs };
 }
-const apiContent = namespaceContentContract(
-  currentApi.schema,
-  'currentApiContent_',
-);
 const uiContent = namespaceContentContract(
   currentUi.schema,
   'currentUiContent_',
@@ -68,10 +65,8 @@ function currentCaseLeaves(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(currentCaseLeaves);
   if (!value || typeof value !== 'object') return value;
   const marker = caseContentMarker.safeParse(value);
-  if (marker.success)
-    return marker.data.properties.kind.const === 'UI'
-      ? uiContent.leaf
-      : apiContent.leaf;
+  if (marker.success && marker.data.properties.kind.const === 'UI')
+    return uiContent.leaf;
   return Object.fromEntries(
     Object.entries(value).map(([key, part]) => [key, currentCaseLeaves(part)]),
   );
@@ -83,7 +78,7 @@ function currentSchema(raw: unknown) {
   const defs = z.record(z.string(), z.unknown()).parse(projected.$defs ?? {});
   return z.fromJSONSchema({
     ...projected,
-    $defs: { ...defs, ...apiContent.defs, ...uiContent.defs },
+    $defs: { ...defs, ...uiContent.defs },
   } as Parameters<typeof z.fromJSONSchema>[0]);
 }
 function branchesFor(raw: unknown, op: string): Record<string, unknown>[] {
@@ -96,13 +91,34 @@ function branchesFor(raw: unknown, op: string): Record<string, unknown>[] {
   const wrapper = wrapperSchema.parse(raw);
   return wrapper.anyOf.flatMap((value) => branchesFor(value, op));
 }
-const asset = currentSchema(snapshot.components['assets.assetSchema']);
+const asset = z.fromJSONSchema(
+  currentAsset.schema as Parameters<typeof z.fromJSONSchema>[0],
+);
 export const contractProvenance = Object.freeze(snapshot.provenance);
 export function assertPublishedInput(
   name: string,
   args: Record<string, unknown>,
 ): void {
-  const raw = tools.get(name);
+  if (name === 'ath_assets') {
+    const candidate = z
+      .object({
+        input: z
+          .object({
+            kind: z.string().optional(),
+            content: z.object({ kind: z.string().optional() }).optional(),
+          })
+          .optional(),
+      })
+      .safeParse(args);
+    const input = candidate.success ? candidate.data.input : undefined;
+    if (input?.kind === 'API' || input?.content?.kind === 'API')
+      throw new CaseDesignError(
+        'UNSUPPORTED_DRAFT',
+        '项目级 API 资产通过接口回归 Skill 的原生工具交接。',
+      );
+  }
+  const raw =
+    name === 'ath_assets' ? currentAsset.toolInputSchema : tools.get(name);
   if (!raw)
     throw new CaseDesignError(
       'UNSUPPORTED_TOOL',
@@ -138,13 +154,13 @@ export function assertPublishedAsset(value: unknown): void {
 
 export interface ApiCaseContent {
   kind: 'API';
-  scenarioId: string;
+  scenarioId: string | null;
   title: string;
   testPoint: string;
   preconditions: string[];
   expected: string;
   basisRefs: unknown[];
-  dslVersion: 'ath.api-case.v1';
+  dslVersion: 'ath.api-case.v2';
   variables: Record<string, unknown>;
   dataRows?: { id: string; name: string; values: Record<string, unknown> }[];
   preparations?: {
@@ -157,6 +173,7 @@ export interface ApiCaseContent {
     extractors: { name: string; sensitive?: boolean; [key: string]: unknown }[];
     [key: string]: unknown;
   }[];
+  flow: unknown[];
   cleanup: {
     mode: string;
     steps?: { cleanupStepId: string; [key: string]: unknown }[];
@@ -166,10 +183,39 @@ export interface ApiCaseContent {
 const publishedApi = z.fromJSONSchema(
   currentApi.schema as Parameters<typeof z.fromJSONSchema>[0],
 );
+const flowEnvelope = z.object({
+  dslVersion: z.literal('ath.api-case.v2'),
+  flow: z.array(z.unknown()).min(1).max(100),
+});
+const flowBranches = z.object({
+  stageSource: z.never().optional(),
+  sharedScriptSource: z.never().optional(),
+  sourceCase: z.never().optional(),
+  children: z.array(z.unknown()).max(100).optional(),
+  whenTrue: z.array(z.unknown()).max(100).optional(),
+  whenFalse: z.array(z.unknown()).max(100).optional(),
+});
+function fitsNativeFlowBudget(value: unknown): boolean {
+  const envelope = flowEnvelope.safeParse(value);
+  if (!envelope.success) return false;
+  const pending = envelope.data.flow.map((node) => ({ node, depth: 1 }));
+  let count = 0;
+  while (pending.length) {
+    const item = pending.pop();
+    if (!item || ++count > 200 || item.depth > 8) return false;
+    const branches = flowBranches.safeParse(item.node);
+    if (!branches.success) return false;
+    for (const branch of Object.values(branches.data))
+      for (const node of branch ?? [])
+        pending.push({ node, depth: item.depth + 1 });
+  }
+  return true;
+}
 // Validation only: preserve the user's complete content, without defaults or stripping.
 export const providedApiContentSchema = z.custom<ApiCaseContent>(
   (value) => {
-    if (!publishedApi.safeParse(value).success) return false;
+    if (!fitsNativeFlowBudget(value) || !publishedApi.safeParse(value).success)
+      return false;
     const body = value as ApiCaseContent;
     const steps = body.steps.map((s) => s.stepId);
     const cleanup = (body.cleanup.steps ?? []).map((s) => s.cleanupStepId);

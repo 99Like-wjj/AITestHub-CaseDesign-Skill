@@ -1,7 +1,7 @@
 {
   "schemaVersion": "ath.skill-manifest.v1",
   "skillId": "ath-case-design",
-  "skillVersion": "0.1.7",
+  "skillVersion": "0.1.8",
   "compatibleContracts": [
     "ath.contracts.v1"
   ],
@@ -27,7 +27,7 @@
     "durable-outbox",
     "original-operation-lookup",
     "api-business-proposals",
-    "provided-api-content-submission",
+    "provided-project-api-content-handoff",
     "source-opinion-to-actual-written-revision-cas",
     "ui-business-steps",
     "ui-business-assertions-and-evidence-hints",
@@ -67,33 +67,52 @@
       "apps/api/src/mcp-business.ts": "0e69a38bf3743628019b51dde291aa4b2053ff526449c3d9c88ecd6b585d9dd9"
     },
     "currentApiContent": {
-      "sha256": "028c1a356cab3d60a90ba9b1942ace7dd11ee8df1852300420bfc848a8d5ff23",
+      "sha256": "c92b0824332905b7d399b864d04353b85c47013ea16d1b1fd163242f21958f17",
       "component": "domain.apiCaseContentSchema",
       "sourceHashes": {
-        "packages/contracts/src/domain.ts": "697cb42db37bd5cb8f23b06a986451f88e5c1f7ca7331b81023df1a16609f033",
+        "packages/contracts/src/domain.ts": "807465c0358da5690e08dc8f439ee62e55f5a877e2e2cfea0ca172d5b61d1e8c",
         "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847",
         "packages/contracts/src/source-links.ts": "cb25ac787738dcd385f2fbd41dc799d9fae2ef4706ff7c479b5aae7be30ea07d",
-        "packages/contracts/src/api-multipart.ts": "e2c6206ff50e822a2fd37b086516d795abe9d5c645a5d561ae8572c33806ab2b"
+        "packages/contracts/src/api-multipart.ts": "107b32cc86213221e49caa2008a455fbc33e0d17f7992eef368844d20f8c5017",
+        "packages/contracts/src/api-stage-actions.ts": "3618f9fa1514e1e93e88e162d08f4a0052c3db3810f4fc6f714f714a549a5d8e",
+        "packages/contracts/src/api-shared-scripts.ts": "851448b0bd4fa1ef832acbb33e9cbfa8bd4e6f4d4703d6518c5f5cacf627300f"
       }
     },
     "currentUiContent": {
-      "sha256": "4c058e47a5cd3d7cb2ecfd6bbf4c699a7bb11f5c262c1b936c02e7e28eaa8896",
+      "sha256": "915d53469494841a9f6a4d720c54bb7b8253ba5519bdab91233a0a0d1f5907a3",
       "component": "domain.uiCaseContentSchema",
       "sourceHashes": {
-        "packages/contracts/src/domain.ts": "1c9f682d5e673657bf65d2501cf185e67c8b62f9bb290cf81910e9a4aa115a8c",
+        "packages/contracts/src/domain.ts": "807465c0358da5690e08dc8f439ee62e55f5a877e2e2cfea0ca172d5b61d1e8c",
         "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847"
       }
+    },
+    "currentAssetAuthoring": {
+      "sha256": "45f144185d4eee916426ea6b47428f9c99b6afb72534eb950c0283fbd2db054b",
+      "component": "assets.assetSchema",
+      "sourceHashes": {
+        "packages/contracts/src/assets.ts": "f4581c7069c7ec60774165408fa0292b9c60af6f04d37dc70401988f4cfd3cea",
+        "packages/contracts/src/domain.ts": "807465c0358da5690e08dc8f439ee62e55f5a877e2e2cfea0ca172d5b61d1e8c",
+        "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847"
+      },
+      "catalogSha256": "9aae640d9fa22aa7d3ed339059b8d3213f1454d6c02e545466a972001789a9d1",
+      "operations": [
+        "get",
+        "create-set",
+        "create-scenario",
+        "create-case",
+        "revise"
+      ]
     }
   },
   "files": {
-    "SKILL.md": "d9956291eaf65692eb51e53fe7cd405770cc7973c5c55e4816d263589c34763e",
+    "SKILL.md": "99d55f54e3ef3e02923d9b4aaa755fa6f4f9cbe425ecb6ad79f832cce4f1a262",
     "agents/openai.yaml": "18d77bf2fb509f9244684f84c8eeb7f22b5c53b4fbeb7967fbb5028173573cbe",
-    "references/business-rules.md": "7c258496fa4923d9b97e63df8fc04bf40264ed99e7f8382fc47a6f0a15845701",
-    "references/coverage.md": "f69e80cd108a7a2e3875d028330f8c3d44443d218500276304218b14aa54ff19",
-    "references/contracts.md": "6fa5425199a0fe841dc36571300d34d222aa3a599d5cd014bb3029de3ad481cf",
+    "references/business-rules.md": "a2f65eeaad8f05c5f6f8cb18861d8ebf7fa1dd5c072c0a6701ed576cf9b8e353",
+    "references/coverage.md": "1b91f6c963bb88ac1c8a93328d2cd5d4bd130233f2ee99b6e35a0b31237039a3",
+    "references/contracts.md": "e5ebb99ba8d58bc61a9ed55348830a837a33bbb10bc642bd8238e24bd8584d8f",
     "references/review.md": "7817f4a698a8ddcffd26d0d8ad42e6f62de4fc0aea75b6731f26b94b56cd342a",
-    "host-adapters/local.md": "d4e5a4e0ed55583818757672cf5664a77b10581b597258f04a323182f1cc81f6",
-    "host-adapters/platform.md": "a8e0a84d6d4728f46964489ce8ad9fe177bdc9145e9f9c49d1cb9fbd6829c69d",
+    "host-adapters/local.md": "d682a12b80d0998d4aaa643e289b6866441c8a5ad6ba474db02891e088131f51",
+    "host-adapters/platform.md": "1d9962613045fb5fe4b9e0a7deaf3fdfdbc210b8f7711dac1da974f94ece20ba",
     "LICENSE": "2459c1991d3bae5c6185f6b7a79520093beef2aff40ef1f140258eec9ad9764e"
   }
 }

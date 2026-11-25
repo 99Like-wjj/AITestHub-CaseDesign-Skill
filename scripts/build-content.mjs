@@ -44,10 +44,11 @@ const publishedBytes = await readFile(
   resolve(root, 'src/published-contracts.json'),
 );
 const published = JSON.parse(publishedBytes.toString('utf8'));
-async function readCaseContract(name) {
-  const filename = `${name}-content.contract.json`;
+async function readContract(filename) {
   const bytes = await readFile(resolve(root, 'src', filename));
-  const { component, sourceHashes } = JSON.parse(bytes.toString('utf8'));
+  const { component, sourceHashes, catalogSha256, operations } = JSON.parse(
+    bytes.toString('utf8'),
+  );
   return {
     filename,
     bytes,
@@ -55,12 +56,15 @@ async function readCaseContract(name) {
       sha256: createHash('sha256').update(bytes).digest('hex'),
       component,
       sourceHashes,
+      ...(catalogSha256 && { catalogSha256 }),
+      ...(operations && { operations }),
     },
   };
 }
-const [apiContent, uiContent] = await Promise.all([
-  readCaseContract('api'),
-  readCaseContract('ui'),
+const [apiContent, uiContent, assetAuthoring] = await Promise.all([
+  readContract('api-content.contract.json'),
+  readContract('ui-content.contract.json'),
+  readContract('current-asset.contract.json'),
 ]);
 const manifest = {
   schemaVersion: 'ath.skill-manifest.v1',
@@ -84,7 +88,7 @@ const manifest = {
     'durable-outbox',
     'original-operation-lookup',
     'api-business-proposals',
-    'provided-api-content-submission',
+    'provided-project-api-content-handoff',
     'source-opinion-to-actual-written-revision-cas',
     'ui-business-steps',
     'ui-business-assertions-and-evidence-hints',
@@ -114,6 +118,7 @@ const manifest = {
     sourceHashes: published.provenance.sourceHashes,
     currentApiContent: apiContent.provenance,
     currentUiContent: uiContent.provenance,
+    currentAssetAuthoring: assetAuthoring.provenance,
   },
   files: hashes,
 };
@@ -141,7 +146,7 @@ if (process.argv.includes('--check')) {
     publishedBytes,
   );
   await Promise.all(
-    [apiContent, uiContent].map(({ filename, bytes }) =>
+    [apiContent, uiContent, assetAuthoring].map(({ filename, bytes }) =>
       writeFile(resolve(root, 'dist/src', filename), bytes),
     ),
   );

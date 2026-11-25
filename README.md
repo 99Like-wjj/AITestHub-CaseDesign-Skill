@@ -1,10 +1,12 @@
 # AITestHub-CaseDesign-Skill
 
-Skill ID: ath-case-design. AI designs business coverage, independent scenarios/cases, existing-case drafts and review responses. Deterministic helpers validate, persist and submit drafts without executing or approving tests.
+Skill ID: ath-case-design. AI designs business coverage, existing-case drafts and review responses. Deterministic helpers validate and submit UI drafts. Project API proposals and provided native content stay in a handoff draft for the interface regression Skill.
 
 The entry point and referenced runtime rules are under skills/ath-case-design/. They are implementation inputs retained with the source. Human review and visualization stay in AITestHub.
 
-Regenerate the UI or API content projection with `node scripts/project-case-content.mjs "<absolute platform source root>" UI` or use `API` for API content. This updates the matching content contract while preserving the original published tool snapshot. Rebuild and verify the package after checking the projection against the platform source.
+Regenerate the UI write or project API handoff projection with `node scripts/project-case-content.mjs "<absolute platform source root>" UI` or use `API` for API content. This updates the matching content contract while preserving the original published tool snapshot. Rebuild and verify the package after checking the projection against the platform source.
+
+Regenerate the UI asset authoring contract with `node scripts/project-asset-contract.mjs "<absolute platform build root>"`. This selects the five asset operations used by the UI helper, their referenced definitions, and the UI asset receipt from the official catalogue and compiled platform schemas. The generated contract and package manifest record the source hashes.
 
     pnpm install --frozen-lockfile --ignore-scripts
     pnpm typecheck

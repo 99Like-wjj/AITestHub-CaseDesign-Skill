@@ -78,18 +78,18 @@ export const uiCaseDraftSchema = z.strictObject({
 });
 export const apiProposalSchema = z.strictObject({
   ...caseFields,
+  scenarioLocalId: localId.optional(),
   kind: z.literal('API'),
   readiness: z.literal('proposal'),
   missing: z.array(z.string().min(1).max(4000)).min(1).max(100),
 });
 export const apiProvidedCaseDraftSchema = z.strictObject({
   localId,
-  scenarioLocalId: localId,
+  scenarioLocalId: localId.optional(),
   kind: z.literal('API'),
   readiness: z.literal('providedExecutable'),
   providedContent: providedApiContentSchema,
   sourceDescription: z.string().trim().min(1).max(4000),
-  parentMapping: z.literal('selectedScenario'),
   existing: existingBaseSchema.optional(),
 });
 export const draftSchema = z
@@ -98,10 +98,11 @@ export const draftSchema = z
     draftId: uuidSchema,
     intent: z.enum(['generate', 'organize', 'optimize']),
     projectId: uuidSchema,
-    requirementVersionId: uuidSchema,
+    requirementId: uuidSchema.optional(),
+    requirementVersionId: uuidSchema.optional(),
     kind: z.enum(['UI', 'API']),
     mode: z.enum(['incremental', 'completeSet']),
-    sets: z.array(setDraftSchema).min(1).max(1000),
+    sets: z.array(setDraftSchema).max(1000),
     scenarios: z.array(scenarioDraftSchema).max(10_000),
     cases: z
       .array(
@@ -143,6 +144,14 @@ export const draftSchema = z
       .max(1000),
   })
   .superRefine((draft, ctx) => {
+    if (
+      draft.kind === 'UI' &&
+      (!draft.requirementVersionId || !draft.sets.length)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        message: 'UI 草稿必须记录实际读到的需求资料快照及测试集。',
+      });
     const nodes = [...draft.sets, ...draft.scenarios, ...draft.cases];
     const names = nodes.map((n) => n.localId);
     if (new Set(names).size !== names.length)
@@ -161,7 +170,8 @@ export const draftSchema = z
     for (const item of draft.cases) {
       if (
         item.kind !== draft.kind ||
-        !draft.scenarios.some((s) => s.localId === item.scenarioLocalId)
+        ((item.kind === 'UI' || item.scenarioLocalId !== undefined) &&
+          !draft.scenarios.some((s) => s.localId === item.scenarioLocalId))
       )
         ctx.addIssue({ code: 'custom', message: '用例类型/父项不一致' });
     }
@@ -226,6 +236,16 @@ export const assetProjectionSchema = z.object({
   projectId: uuidSchema,
   kind: z.enum(['UI', 'API']),
   requirementVersionId: uuidSchema,
+  requirementBasis: z
+    .strictObject({
+      requirementId: uuidSchema,
+      basisVersionId: uuidSchema,
+      basisVersionNo: z.number().int().positive(),
+      lockedVersionId: uuidSchema,
+      lockedVersionNo: z.number().int().positive(),
+      warning: z.literal('REQUIREMENT_BASIS_DIFFERS_FROM_LOCKED').nullable(),
+    })
+    .optional(),
   setId: uuidSchema,
   parentId: uuidSchema.nullable(),
   targetType: z.enum(['set', 'scenario', 'case']),
@@ -240,12 +260,7 @@ export const assetProjectionSchema = z.object({
     'approved',
   ]),
   removedAt: z.string().nullable(),
-  content: z.union([
-    setContentSchema,
-    scenarioContentSchema,
-    uiContentSchema,
-    providedApiContentSchema,
-  ]),
+  content: z.union([setContentSchema, scenarioContentSchema, uiContentSchema]),
 });
 export type AssetProjection = z.infer<typeof assetProjectionSchema>;
 

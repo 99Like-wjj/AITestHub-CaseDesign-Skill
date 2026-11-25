@@ -15,11 +15,11 @@ import {
   uuidSchema,
   type AssetProjection,
   type Draft,
+  type UiCaseDraft,
 } from './schemas.js';
 import {
   assertPublishedInput,
   assertPublishedAsset,
-  providedApiContentSchema,
 } from './published-contracts.js';
 
 export const canonicalJson = (value: unknown): string => {
@@ -71,7 +71,7 @@ const outboxSchema = z.strictObject({
     z.strictObject({
       localId: z.string(),
       sourceDescription: z.string(),
-      sourceScenarioId: uuidSchema,
+      sourceScenarioId: uuidSchema.nullable(),
       contentDigest: z.string().regex(/^[a-f0-9]{64}$/),
     }),
   ),
@@ -93,6 +93,23 @@ function plan(draft: Draft) {
     'localId' | 'targetLocalId' | 'action' | 'reference'
   >[] = [];
   const deferred: { localId: string; reason: string }[] = [];
+  if (draft.kind === 'API') {
+    for (const item of [
+      ...draft.sets,
+      ...draft.scenarios,
+      ...draft.cases,
+      ...draft.optimizationNotes,
+    ]) {
+      deferred.push({
+        localId: item.localId,
+        reason:
+          'missing' in item
+            ? `API 业务提案待补充：${item.missing.join('；')}`
+            : '交由接口回归 Skill 从真实项目资产与修订完成交接。',
+      });
+    }
+    return { entries, deferred };
+  }
   const blocked = new Set(
     draft.gaps
       .filter((g) => g.blocksSubmission)
@@ -122,15 +139,8 @@ function plan(draft: Draft) {
   };
   for (const n of draft.sets) offer(n.localId, 'set');
   for (const n of draft.scenarios) offer(n.localId, 'scenario', n.setLocalId);
-  for (const n of draft.cases) {
-    if (n.kind === 'API' && n.readiness === 'proposal') {
-      deferred.push({
-        localId: n.localId,
-        reason: `API业务提案未提交：${n.missing.join('；')}`,
-      });
-      blocked.add(n.localId);
-    } else offer(n.localId, 'case', n.scenarioLocalId);
-  }
+  for (const n of draft.cases)
+    if (n.kind === 'UI') offer(n.localId, 'case', n.scenarioLocalId);
   for (const n of draft.optimizationNotes) {
     if (blocked.has(n.assetLocalId))
       deferred.push({
@@ -221,6 +231,15 @@ function latestTargetReceipt(box: Outbox, id: string): AssetProjection {
     throw new CaseDesignError('PARENT_UNRESOLVED', '必须先取得真实目标回执。');
   return receipt;
 }
+function uiCase(draft: Draft, id: string): UiCaseDraft {
+  const item = draft.cases.find((candidate) => candidate.localId === id);
+  if (item?.kind !== 'UI')
+    throw new CaseDesignError(
+      'UNSUPPORTED_DRAFT',
+      '正式提交需要当前 UI 用例草稿。',
+    );
+  return item;
+}
 function callFor(
   box: Outbox,
   e: Entry,
@@ -231,6 +250,11 @@ function callFor(
   expectedContent?: unknown;
 } {
   const d = box.draft;
+  if (d.kind !== 'UI' || !d.requirementVersionId)
+    throw new CaseDesignError(
+      'UNSUPPORTED_DRAFT',
+      '接口草稿由接口回归 Skill 交接，确定性提交只接受 UI 草稿。',
+    );
   if (e.action === 'notes') {
     const n = d.optimizationNotes.find((n) => n.localId === e.localId)!;
     const target = latestTargetReceipt(box, n.assetLocalId);
@@ -280,10 +304,11 @@ function callFor(
     });
   } else if (e.action === 'scenario') {
     const scenario = d.scenarios.find((s) => s.localId === e.localId)!;
-    parentId = parentReceipt(box, scenario.setLocalId).id;
+    const parent = parentReceipt(box, scenario.setLocalId);
+    parentId = parent.id;
     content = scenarioContentSchema.parse({
       kind: d.kind,
-      requirementVersionId: d.requirementVersionId,
+      requirementVersionId: parent.requirementVersionId,
       setId: parentId,
       title: scenario.title,
       objective: scenario.objective,
@@ -291,38 +316,24 @@ function callFor(
       basisRefs: scenario.basisRefs,
     });
   } else if (e.action === 'case') {
-    const item = d.cases.find((c) => c.localId === e.localId);
-    if (
-      !item ||
-      (item.kind === 'API' && item.readiness !== 'providedExecutable')
-    )
-      throw new CaseDesignError(
-        'UNSUPPORTED_DRAFT',
-        '资料不完整的API用例只保留提案。',
-      );
+    const item = uiCase(d, e.localId);
     parentId = parentReceipt(box, item.scenarioLocalId).id;
-    if (item.kind === 'UI' && !e.reference && !item.steps?.length)
+    if (!e.reference && !item.steps?.length)
       throw new CaseDesignError(
         'VALIDATION_ERROR',
         '新建或修订 UI 用例需要明确的文字业务步骤。',
       );
-    content =
-      item.kind === 'API'
-        ? providedApiContentSchema.parse({
-            ...item.providedContent,
-            scenarioId: parentId,
-          })
-        : uiContentSchema.parse({
-            kind: 'UI',
-            scenarioId: parentId,
-            title: item.title,
-            testPoint: item.testPoint,
-            preconditions: item.preconditions,
-            ...(item.steps ? { steps: item.steps } : {}),
-            ...(item.assertions ? { assertions: item.assertions } : {}),
-            expected: item.expected,
-            basisRefs: item.basisRefs,
-          });
+    content = uiContentSchema.parse({
+      kind: 'UI',
+      scenarioId: parentId,
+      title: item.title,
+      testPoint: item.testPoint,
+      preconditions: item.preconditions,
+      ...(item.steps ? { steps: item.steps } : {}),
+      ...(item.assertions ? { assertions: item.assertions } : {}),
+      expected: item.expected,
+      basisRefs: item.basisRefs,
+    });
   } else
     throw new CaseDesignError('UNSUPPORTED_DRAFT', '没有可提交的正式内容。');
   if ('existing' in n && n.existing) {
@@ -345,6 +356,7 @@ function callFor(
           commandId: e.key,
           baseRevisionId: n.existing.baseRevisionId,
           rowVersion: n.existing.rowVersion,
+          basisRequirementVersionId: d.requirementVersionId,
           content,
         },
       },
@@ -354,10 +366,23 @@ function callFor(
   const base = { commandId: e.key, content };
   const input =
     e.action === 'set'
-      ? { ...base, kind: d.kind, requirementVersionId: d.requirementVersionId }
+      ? {
+          ...base,
+          kind: d.kind,
+          ...(d.requirementId && { requirementId: d.requirementId }),
+          requirementVersionId: d.requirementVersionId,
+        }
       : e.action === 'scenario'
-        ? { ...base, setId: parentId }
-        : { ...base, scenarioId: parentId };
+        ? {
+            ...base,
+            setId: parentId,
+            basisRequirementVersionId: d.requirementVersionId,
+          }
+        : {
+            ...base,
+            scenarioId: parentId,
+            basisRequirementVersionId: d.requirementVersionId,
+          };
   return {
     name: 'ath_assets',
     operation: `assets.${op}`,
@@ -392,15 +417,24 @@ function accept(box: Outbox, e: Entry, data: unknown): void {
           d.scenarios.find((s) => s.localId === e.localId)!.setLocalId,
         )
       : e.action === 'case'
-        ? parentReceipt(
-            box,
-            d.cases.find((c) => c.localId === e.localId)!.scenarioLocalId,
-          )
+        ? parentReceipt(box, uiCase(d, e.localId).scenarioLocalId)
         : undefined;
+  const basis = a.requirementBasis;
+  const sameRequirement =
+    basis && d.requirementId
+      ? basis.requirementId === d.requirementId
+      : a.requirementVersionId === d.requirementVersionId ||
+        basis?.basisVersionId === d.requirementVersionId;
+  const sameBasis =
+    e.reference ||
+    e.action === 'notes' ||
+    (basis?.basisVersionId ?? a.requirementVersionId) ===
+      d.requirementVersionId;
   if (
     a.projectId !== d.projectId ||
     a.kind !== d.kind ||
-    a.requirementVersionId !== d.requirementVersionId ||
+    !sameRequirement ||
+    !sameBasis ||
     a.targetType !== target ||
     (expectedId && a.id !== expectedId) ||
     (parent && (a.parentId !== parent.id || a.setId !== parent.setId)) ||

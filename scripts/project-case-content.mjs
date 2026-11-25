@@ -50,7 +50,14 @@ const schema = z.toJSONSchema(
 const sourceFiles = [
   'domain.ts',
   'base.ts',
-  ...(api ? ['source-links.ts', 'api-multipart.ts'] : []),
+  ...(api
+    ? [
+        'source-links.ts',
+        'api-multipart.ts',
+        'api-stage-actions.ts',
+        'api-shared-scripts.ts',
+      ]
+    : []),
 ];
 const sourceHashes = Object.fromEntries(
   await Promise.all(

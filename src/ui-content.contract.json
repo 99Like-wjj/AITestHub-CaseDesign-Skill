@@ -1,7 +1,7 @@
 {
   "component": "domain.uiCaseContentSchema",
   "sourceHashes": {
-    "packages/contracts/src/domain.ts": "1c9f682d5e673657bf65d2501cf185e67c8b62f9bb290cf81910e9a4aa115a8c",
+    "packages/contracts/src/domain.ts": "807465c0358da5690e08dc8f439ee62e55f5a877e2e2cfea0ca172d5b61d1e8c",
     "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847"
   },
   "schema": {
