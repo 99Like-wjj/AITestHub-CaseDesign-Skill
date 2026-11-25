@@ -92,7 +92,7 @@ const manifest = {
     'source-opinion-to-actual-written-revision-cas',
     'ui-business-steps',
     'ui-business-assertions-and-evidence-hints',
-    'official-mcp-ui-meeting-handoff-and-reply',
+    'official-mcp-ui-case-review-suggestions',
   ],
   outsideScope: [
     'api-executable-generation',

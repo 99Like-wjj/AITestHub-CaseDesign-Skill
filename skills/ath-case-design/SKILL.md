@@ -3,7 +3,7 @@ name: ath-case-design
 description: 根据明确引用的需求、原型和知识设计业务测试点、类型独立的 UI/API 场景与用例，整理人工既有用例，并逐条回应评审意见。需要生成、整理或优化 AITestHub 用例时使用；不执行测试或自行批准。
 license: MIT
 metadata:
-  version: "0.1.10"
+  version: "0.1.11"
 ---
 
 # AITestHub 用例设计

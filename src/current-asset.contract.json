@@ -1,11 +1,11 @@
 {
   "component": "assets.assetSchema",
   "sourceHashes": {
-    "packages/contracts/src/assets.ts": "f4581c7069c7ec60774165408fa0292b9c60af6f04d37dc70401988f4cfd3cea",
+    "packages/contracts/src/assets.ts": "69615cbeee8ee8a3754d3537e95dc3932678d4455ea5a7723c2203f2ba8b4b21",
     "packages/contracts/src/domain.ts": "807465c0358da5690e08dc8f439ee62e55f5a877e2e2cfea0ca172d5b61d1e8c",
     "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847"
   },
-  "catalogSha256": "9aae640d9fa22aa7d3ed339059b8d3213f1454d6c02e545466a972001789a9d1",
+  "catalogSha256": "5077d99a3addf35bbc3c287587ec4f1fa7985952f626fbe05644d7fcc75518e6",
   "operations": [
     "get",
     "create-set",

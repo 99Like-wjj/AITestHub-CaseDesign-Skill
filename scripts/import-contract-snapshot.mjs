@@ -1,60 +1,70 @@
+import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const source = process.argv[2];
-if (!source || !isAbsolute(source))
-  throw new Error('Pass an explicit absolute published-schema directory.');
-const manifest = JSON.parse(
-  await readFile(resolve(source, 'manifest.json'), 'utf8'),
+const [workspace] = process.argv.slice(2);
+assert(
+  workspace && isAbsolute(workspace),
+  'Pass an absolute AITestHub build root.',
 );
-if (
-  manifest.protocolVersion !== '2026-07-28' ||
-  manifest.structuralValidationOnly !== true ||
-  manifest.serverRemainsBusinessAuthority !== true ||
-  manifest.omittedComponents.length
-)
-  throw new Error('Unexpected structural snapshot manifest');
-const files = {};
-for (const name of ['catalog.json', 'components.json']) {
-  const bytes = await readFile(resolve(source, name));
-  if (createHash('sha256').update(bytes).digest('hex') !== manifest.files[name])
-    throw new Error(`Published hash mismatch: ${name}`);
-  files[name] = JSON.parse(bytes.toString('utf8'));
-}
-const names = ['ath_assets', 'ath_reviews', 'ath_operation_status'];
-const tools = files['catalog.json'].tools.filter((t) => names.includes(t.name));
-if (tools.length !== names.length)
-  throw new Error('Missing required published tool schemas');
-const componentNames = [
-  'assets.assetSchema',
-  'domain.apiCaseContentSchema',
-  'assets.optimizationNotesInputSchema',
-];
-const components = Object.fromEntries(
-  componentNames.map((name) => {
-    const value = files['components.json'].schemas[name];
-    if (!value) throw new Error(`Missing published component: ${name}`);
-    return [name, value];
-  }),
-);
-const output = {
-  provenance: manifest,
-  tools,
-  components,
+const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const catalogPath = 'tooling/local-client/dist/contracts/current.json';
+const catalogBytes = await readFile(resolve(workspace, catalogPath));
+const catalog = JSON.parse(catalogBytes.toString('utf8'));
+assert.equal(catalog.schemaVersion, 'ath.local-sdk-contract.v1');
+assert.equal(catalog.protocolVersion, '2026-07-28');
+
+const consumed = {
+  ath_reviews: [
+    'opinions',
+    'pending-suggestions',
+    'optimization-notes',
+    'preview-approve',
+    'approve',
+  ],
+  ath_operation_status: ['get'],
 };
-const root = fileURLToPath(new URL('../', import.meta.url));
+function branches(schema) {
+  return Array.isArray(schema.anyOf)
+    ? schema.anyOf.flatMap(branches)
+    : [schema];
+}
+const tools = Object.entries(consumed).map(([name, operations]) => {
+  const official = catalog.tools.find(
+    (tool) => tool.name === name,
+  )?.inputSchema;
+  assert(official, 'Missing tool ' + name);
+  assert(
+    !official.$defs,
+    'The selected operation export requires inline schemas',
+  );
+  const anyOf = branches(official).filter((branch) =>
+    operations.includes(branch.properties?.op?.const),
+  );
+  for (const op of operations)
+    assert(
+      anyOf.some((branch) => branch.properties?.op?.const === op),
+      name + '/' + op,
+    );
+  return { name, inputSchema: { $schema: official.$schema, anyOf } };
+});
+const provenance = {
+  protocolVersion: catalog.protocolVersion,
+  structuralValidationOnly: true,
+  serverRemainsBusinessAuthority: true,
+  files: { 'current.json': sha(catalogBytes) },
+  sourceHashes: Object.fromEntries(
+    await Promise.all(
+      ['assets.ts', 'mcp.ts', 'ui-reviews.ts'].map(async (file) => {
+        const path = 'packages/contracts/src/' + file;
+        return [path, sha(await readFile(resolve(workspace, path)))];
+      }),
+    ),
+  ),
+};
 await writeFile(
-  resolve(root, 'src/published-contracts.json'),
-  JSON.stringify(output, null, 2) + '\n',
+  new URL('../src/published-contracts.json', import.meta.url),
+  JSON.stringify({ provenance, tools }, null, 2) + '\n',
 );
-console.log(
-  JSON.stringify({
-    tools: names,
-    components: componentNames,
-    sourceHashes: manifest.sourceHashes,
-    sourceFileHashes: manifest.files,
-    structuralOnly: true,
-  }),
-);
+console.log(JSON.stringify({ tools: consumed, ...provenance }));
