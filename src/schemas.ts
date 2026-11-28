@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { providedApiContentSchema } from './published-contracts.js';
+import {
+  assertPublishedUiDraft,
+  providedApiContentSchema,
+} from './published-contracts.js';
 
 export const CONTRACT_VERSION = 'ath.contracts.v1' as const;
 export const DRAFT_VERSION = 'ath.case-design.draft.v2' as const;
@@ -14,6 +17,9 @@ export const basisRefSchema = z.strictObject({
   locator: z.string().max(2000).optional(),
   description: z.string().min(1).max(4000),
   readability: z.enum(['readable', 'unreadable', 'notChecked', 'partial']),
+  quote: z.string().trim().min(1).max(4000).optional(),
+  sourceName: z.string().trim().min(1).max(512).optional(),
+  sourceVersionNo: z.number().int().positive().optional(),
 });
 const basisRefs = z.array(basisRefSchema).max(100);
 export const existingBaseSchema = z.strictObject({
@@ -32,6 +38,7 @@ export const setDraftSchema = z.strictObject(node);
 export const scenarioDraftSchema = z.strictObject({
   ...node,
   setLocalId: localId,
+  moduleId: uuidSchema.optional(),
   objective: text,
   sharedPreconditions: z.array(z.string().max(10_000)).max(100),
 });
@@ -102,6 +109,11 @@ export const draftSchema = z
     requirementVersionId: uuidSchema.optional(),
     kind: z.enum(['UI', 'API']),
     mode: z.enum(['incremental', 'completeSet']),
+    modules: z
+      .array(z.strictObject({ id: uuidSchema, title }))
+      .min(2)
+      .max(100)
+      .optional(),
     sets: z.array(setDraftSchema).max(1000),
     scenarios: z.array(scenarioDraftSchema).max(10_000),
     cases: z
@@ -246,6 +258,7 @@ export const assetProjectionSchema = z.object({
       warning: z.literal('REQUIREMENT_BASIS_DIFFERS_FROM_LOCKED').nullable(),
     })
     .optional(),
+  module: z.strictObject({ id: uuidSchema, title }).optional(),
   setId: uuidSchema,
   parentId: uuidSchema.nullable(),
   targetType: z.enum(['set', 'scenario', 'case']),
@@ -265,5 +278,32 @@ export const assetProjectionSchema = z.object({
 export type AssetProjection = z.infer<typeof assetProjectionSchema>;
 
 export function parseDraft(value: unknown): Draft {
-  return draftSchema.parse(value);
+  const draft = draftSchema.parse(value);
+  if (draft.kind === 'UI' && draft.sets.length) assertPublishedUiDraft(draft);
+  if (draft.modules) {
+    const ids = new Set(draft.modules.map((module) => module.id));
+    const names = new Set(
+      draft.modules.map((module) =>
+        module.title.normalize('NFKC').toLowerCase(),
+      ),
+    );
+    const used = new Set(
+      draft.scenarios.flatMap((scene) =>
+        scene.moduleId ? [scene.moduleId] : [],
+      ),
+    );
+    if (
+      !draft.requirementVersionId ||
+      ids.size !== draft.modules.length ||
+      names.size !== ids.size ||
+      used.size !== ids.size ||
+      draft.scenarios.some(
+        (scene) => !scene.moduleId || !ids.has(scene.moduleId),
+      )
+    )
+      throw new Error(
+        '模块须绑定同一个需求版本，具有唯一名称和标识；每个场景仅归在一个非空模块。',
+      );
+  }
+  return draft;
 }

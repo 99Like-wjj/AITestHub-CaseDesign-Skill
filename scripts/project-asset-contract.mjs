@@ -17,6 +17,11 @@ const operations = [
   'create-scenario',
   'create-case',
   'revise',
+  'directory',
+  'directory-preview',
+  'save-directory',
+  'import-preview',
+  'import-ui',
 ];
 
 // S01 submits only UI asset drafts. Remove the API leaf from a mixed content union.

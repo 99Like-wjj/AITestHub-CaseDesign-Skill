@@ -13,6 +13,7 @@ const paths = [
   'agents/openai.yaml',
   'references/business-rules.md',
   'references/coverage.md',
+  'references/ui-case-writing.md',
   'references/contracts.md',
   'references/review.md',
   'host-adapters/local.md',
@@ -92,6 +93,8 @@ const manifest = {
     'source-opinion-to-actual-written-revision-cas',
     'ui-business-steps',
     'ui-business-assertions-and-evidence-hints',
+    'requirement-module-directory',
+    'verified-requirement-quotations',
     'official-mcp-ui-case-review-suggestions',
   ],
   outsideScope: [

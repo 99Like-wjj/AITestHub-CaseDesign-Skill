@@ -4,12 +4,12 @@
     "structuralValidationOnly": true,
     "serverRemainsBusinessAuthority": true,
     "files": {
-      "current.json": "5077d99a3addf35bbc3c287587ec4f1fa7985952f626fbe05644d7fcc75518e6"
+      "current.json": "c9fa616a610f27c12046b1757d978f449391f1133109b58334c85fe837702d55"
     },
     "sourceHashes": {
-      "packages/contracts/src/assets.ts": "69615cbeee8ee8a3754d3537e95dc3932678d4455ea5a7723c2203f2ba8b4b21",
-      "packages/contracts/src/mcp.ts": "27b5264e4cbcbe212e8e577f74e6eb89e6a0a4e2e4378126db76e0ddfcfb0970",
-      "packages/contracts/src/ui-reviews.ts": "d55bfc5012f7a50494f968fa79c131491b6e3348387c96ebe2c538faa2718f92"
+      "packages/contracts/src/assets.ts": "59a621e807d20462e4ad78f9c6b9466806b22cbe8ecbd6cace07370ca7ff1a13",
+      "packages/contracts/src/mcp.ts": "5edbcddf68aabaa32dd289cfac55d79410b7f4aeadce3e309278ce9012d61d83",
+      "packages/contracts/src/ui-reviews.ts": "4c2242c2f856e5c1e11cdb30dfa7fce1be097a3acedf64cbc14d8cd770b762b2"
     }
   },
   "tools": [

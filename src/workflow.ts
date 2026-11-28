@@ -318,10 +318,10 @@ function callFor(
   } else if (e.action === 'case') {
     const item = uiCase(d, e.localId);
     parentId = parentReceipt(box, item.scenarioLocalId).id;
-    if (!e.reference && !item.steps?.length)
+    if (!e.reference && (!item.steps?.length || !item.assertions?.length))
       throw new CaseDesignError(
         'VALIDATION_ERROR',
-        '新建或修订 UI 用例需要明确的文字业务步骤。',
+        '新建或修订 UI 用例需要业务参考步骤和带唯一标识的业务断言。',
       );
     content = uiContentSchema.parse({
       kind: 'UI',
@@ -376,6 +376,14 @@ function callFor(
         ? {
             ...base,
             setId: parentId,
+            ...(d.scenarios.find((scene) => scene.localId === e.localId)
+              ?.moduleId
+              ? {
+                  moduleId: d.scenarios.find(
+                    (scene) => scene.localId === e.localId,
+                  )?.moduleId,
+                }
+              : {}),
             basisRequirementVersionId: d.requirementVersionId,
           }
         : {
@@ -390,6 +398,44 @@ function callFor(
     args: { op, projectId: d.projectId, input },
   };
 }
+function caseContentForReceipt(content: unknown) {
+  const parsed = z
+    .object({ basisRefs: z.array(z.record(z.string(), z.unknown())) })
+    .passthrough()
+    .safeParse(content);
+  if (!parsed.success) return content;
+  return {
+    ...parsed.data,
+    basisRefs: parsed.data.basisRefs.map(
+      ({ sourceName, sourceVersionNo, ...ref }) => ref,
+    ),
+  };
+}
+
+export function prepareUiImport(
+  raw: unknown,
+  label: string,
+  mappings: unknown[] = [],
+) {
+  const draft = parseDraft(raw);
+  if (draft.kind !== 'UI' || !draft.requirementId)
+    throw new CaseDesignError(
+      'UNSUPPORTED_DRAFT',
+      '导入需要 UI 草稿和已确认的需求。',
+    );
+  const request = {
+    op: 'import-preview',
+    projectId: draft.projectId,
+    input: {
+      requirementId: draft.requirementId,
+      sources: [{ label, text: JSON.stringify(draft) }],
+      mappings,
+    },
+  };
+  assertPublishedInput('ath_assets', request);
+  return request;
+}
+
 function accept(box: Outbox, e: Entry, data: unknown): void {
   const rawAsset = z.object({ asset: z.unknown() }).parse(data).asset;
   assertPublishedAsset(rawAsset);
@@ -440,7 +486,8 @@ function accept(box: Outbox, e: Entry, data: unknown): void {
     (parent && (a.parentId !== parent.id || a.setId !== parent.setId)) ||
     (a.targetType === 'set' && (a.parentId !== null || a.setId !== a.id)) ||
     (e.action !== 'notes' &&
-      canonicalJson(a.content) !== canonicalJson(expected.expectedContent)) ||
+      canonicalJson(caseContentForReceipt(a.content)) !==
+        canonicalJson(caseContentForReceipt(expected.expectedContent))) ||
     (e.reference &&
       node &&
       'existing' in node &&
@@ -521,8 +568,13 @@ export class CaseDesignWorkflow {
     outboxId: string = randomUUID(),
   ): Promise<Outbox> {
     this.results.assertSafe(raw);
-    const draft = parseDraft(raw),
-      key = keyFor(outboxId);
+    const draft = parseDraft(raw);
+    if (draft.kind === 'UI' && draft.modules)
+      throw new CaseDesignError(
+        'USE_NATIVE_IMPORT',
+        '完整模块目录使用 prepareUiImport 与原生导入确认。',
+      );
+    const key = keyFor(outboxId);
     return this.workspace.withExclusive(key, async () => {
       const prior = await this.workspace.readText(key);
       if (prior) {

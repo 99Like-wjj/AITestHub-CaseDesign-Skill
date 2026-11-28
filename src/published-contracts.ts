@@ -148,6 +148,13 @@ export function assertPublishedInput(
   if (schemas.some((schema) => schema.safeParse(args).success)) return;
   schemas[0]!.parse(args);
 }
+const authoredDraft = z.fromJSONSchema(
+  currentUi.draftSchema as Parameters<typeof z.fromJSONSchema>[0],
+);
+export function assertPublishedUiDraft(value: unknown) {
+  authoredDraft.parse(value);
+}
+
 export function assertPublishedAsset(value: unknown): void {
   asset.parse(value);
 }

@@ -14,7 +14,8 @@ const localBuild = resolve(root, '.local-build');
 await mkdir(localBuild, { recursive: true });
 const output = await mkdtemp(resolve(localBuild, 'case-content-'));
 const source = resolve(workspace, 'packages/contracts/src');
-const definition = resolve(source, 'domain.ts');
+const api = kind === 'API';
+const definition = resolve(source, api ? 'domain.ts' : 'ui-case-import.ts');
 execFileSync(
   process.execPath,
   [
@@ -37,7 +38,10 @@ execFileSync(
 const { apiCaseContentSchema, uiCaseContentSchema } = await import(
   pathToFileURL(resolve(output, 'domain.js')).href
 );
-const api = kind === 'API';
+const uiDraft = api
+  ? undefined
+  : (await import(pathToFileURL(resolve(output, 'ui-case-import.js')).href))
+      .uiCaseDesignDraftSchema;
 const schema = z.toJSONSchema(
   api ? apiCaseContentSchema : uiCaseContentSchema,
   {
@@ -57,7 +61,15 @@ const sourceFiles = [
         'api-stage-actions.ts',
         'api-shared-scripts.ts',
       ]
-    : []),
+    : [
+        'assets.ts',
+        'ui-case-import.ts',
+        'requirements.ts',
+        'source-links.ts',
+        'api-multipart.ts',
+        'api-stage-actions.ts',
+        'api-shared-scripts.ts',
+      ]),
 ];
 const sourceHashes = Object.fromEntries(
   await Promise.all(
@@ -73,6 +85,16 @@ const projection = {
   component: api ? 'domain.apiCaseContentSchema' : 'domain.uiCaseContentSchema',
   sourceHashes,
   schema,
+  ...(uiDraft
+    ? {
+        draftSchema: z.toJSONSchema(uiDraft, {
+          target: 'draft-2020-12',
+          unrepresentable: 'throw',
+          io: 'input',
+          reused: 'ref',
+        }),
+      }
+    : {}),
 };
 await writeFile(
   resolve(root, `src/${kind.toLowerCase()}-content.contract.json`),

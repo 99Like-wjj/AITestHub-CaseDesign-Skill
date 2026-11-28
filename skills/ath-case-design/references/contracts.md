@@ -10,6 +10,8 @@
 - `save-coverage-checkpoint` 仅用于经明确确认的验收点及关联。`input` 包含 `commandId`、目标类型和版本、`title`、`source`、`scenarioId`（无场景时为 null）和 `caseIds`。更新携带原 `checkpointId` 及当前 `rowVersion`。按实际回执报告变更。
 - `create-scoped-case` 提交当前需求内的待评审用例。`input` 包含 `commandId`、`kind`、`requirementId`、作为依据的 `requirementVersionId`、`scenario` 和完整 `content`。复用场景时提交真实 `scenarioId`。选择新增场景时提交 `title`、`objective`、`sharedPreconditions`、`basisRefs`，存在多个历史归属时按明确选择传 `setId`。平台绑定真实场景。首条成功保存时如缺底层归属，平台在同一事务建立默认归属、场景和用例。由同一命令中的 `checkpoint:{id,rowVersion}` 建立确切已确认验收点关联。UI 评审补充的新用例可携带 `supplementOrigin`，字段和语义见「意见与修订」中的覆盖缺口小节。
 
+使用 `ath_assets/directory` 读取所选需求版本和类型的模块关系。已有模块时，新场景带真实 `moduleId`。首次为多个模块建立 UI 目录时，原生草稿提供 `modules: [{id,title}]` 及所有相应的 `scenarios[].moduleId`，至少两个非空模块。使用 `import-preview` 确定场景映射与用例，按确认返回的范围调用 `import-ui`，再用原回执查证正式场景。由平台把草稿本地引用映射到已保存 ID。已有场景归组调整走 `directory-preview` 和 `save-directory`，用完整场景分配和原预览摘要。单模块省略模块字段。
+
 新建或修订 UI 正文沿用 `title`、`testPoint`、`preconditions`、`steps`、`expected`、`basisRefs`，并填写 `assertions`。每条断言包含用例内稳定、唯一的 `id`、可判断的 `expected` 和说明要验证哪些事实的 `evidenceHint`。断言有 1–100 条，ID 最长 200 字符，预期最长 10,000 字符，取证要点最长 2,000 字符。整体预期概括主要效果，逐步预期在对理解有帮助时填写。原生范围新建由平台绑定父项，修订的完整内容带原 `scenarioId`。旧正文可能没有 `assertions` 或 `evidenceHint`，按原记录读取和比较，不补写历史快照。
 
 固定本次真实命令、payload 与目标范围后提交。未知时使用 `ath_operation_status/get` 查询原 `assets.create-scoped-case` 或 `assets.coverage-checkpoint-save` 的同一 `commandId`。所需操作缺失时保留草稿。已有兼容工具可维护明确的已有资产，原子首写、验收点关联和结构化补充来源仍等待可用的对应能力。编译 helper 沿原固定结构快照工作，新增原生操作由当前宿主调用。
