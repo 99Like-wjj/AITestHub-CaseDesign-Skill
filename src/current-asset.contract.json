@@ -1,11 +1,11 @@
 {
   "component": "assets.assetSchema",
   "sourceHashes": {
-    "packages/contracts/src/assets.ts": "59a621e807d20462e4ad78f9c6b9466806b22cbe8ecbd6cace07370ca7ff1a13",
-    "packages/contracts/src/domain.ts": "5478711710bbd0682eb9b32889849c0ce2bcf88d349fb2c85245508a7c8103ec",
+    "packages/contracts/src/assets.ts": "0617b8e7aed8efe6c495893f0ea25f9ec764081c54f728a514da09d9ecf7159c",
+    "packages/contracts/src/domain.ts": "79e610deed1b940969272f84c832e47deca5b3951300f677dc8b4f6788d77f9a",
     "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847"
   },
-  "catalogSha256": "c9fa616a610f27c12046b1757d978f449391f1133109b58334c85fe837702d55",
+  "catalogSha256": "0b91def56f0b378bc20021db3e165ef4d0fa8e6ebed40b9033168eb7f30dde77",
   "operations": [
     "get",
     "create-set",
@@ -57,11 +57,22 @@
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
           },
+          "currentVersionId": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "currentVersionNo": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
           "warning": {
             "anyOf": [
               {
                 "type": "string",
-                "const": "REQUIREMENT_BASIS_DIFFERS_FROM_LOCKED"
+                "enum": [
+                  "REQUIREMENT_BASIS_DIFFERS_FROM_LOCKED",
+                  "REQUIREMENT_BASIS_DIFFERS_FROM_CURRENT"
+                ]
               },
               {
                 "type": "null"

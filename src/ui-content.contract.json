@@ -1,9 +1,9 @@
 {
   "component": "domain.uiCaseContentSchema",
   "sourceHashes": {
-    "packages/contracts/src/domain.ts": "5478711710bbd0682eb9b32889849c0ce2bcf88d349fb2c85245508a7c8103ec",
+    "packages/contracts/src/domain.ts": "79e610deed1b940969272f84c832e47deca5b3951300f677dc8b4f6788d77f9a",
     "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847",
-    "packages/contracts/src/assets.ts": "59a621e807d20462e4ad78f9c6b9466806b22cbe8ecbd6cace07370ca7ff1a13",
+    "packages/contracts/src/assets.ts": "0617b8e7aed8efe6c495893f0ea25f9ec764081c54f728a514da09d9ecf7159c",
     "packages/contracts/src/ui-case-import.ts": "d3d0c779dda08223bda7c5c94040be6bd1faa0c0be2c25beffaebc042a235928",
     "packages/contracts/src/requirements.ts": "25a352916ac613e760847659d2bd95f704f59474cc296b35625a7a464464a3c9",
     "packages/contracts/src/source-links.ts": "cb25ac787738dcd385f2fbd41dc799d9fae2ef4706ff7c479b5aae7be30ea07d",

@@ -1,7 +1,7 @@
 {
   "component": "domain.apiCaseContentSchema",
   "sourceHashes": {
-    "packages/contracts/src/domain.ts": "5478711710bbd0682eb9b32889849c0ce2bcf88d349fb2c85245508a7c8103ec",
+    "packages/contracts/src/domain.ts": "79e610deed1b940969272f84c832e47deca5b3951300f677dc8b4f6788d77f9a",
     "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847",
     "packages/contracts/src/source-links.ts": "cb25ac787738dcd385f2fbd41dc799d9fae2ef4706ff7c479b5aae7be30ea07d",
     "packages/contracts/src/api-multipart.ts": "107b32cc86213221e49caa2008a455fbc33e0d17f7992eef368844d20f8c5017",

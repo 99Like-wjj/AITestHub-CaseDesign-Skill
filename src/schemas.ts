@@ -255,7 +255,14 @@ export const assetProjectionSchema = z.object({
       basisVersionNo: z.number().int().positive(),
       lockedVersionId: uuidSchema,
       lockedVersionNo: z.number().int().positive(),
-      warning: z.literal('REQUIREMENT_BASIS_DIFFERS_FROM_LOCKED').nullable(),
+      currentVersionId: uuidSchema.optional(),
+      currentVersionNo: z.number().int().positive().optional(),
+      warning: z
+        .enum([
+          'REQUIREMENT_BASIS_DIFFERS_FROM_LOCKED',
+          'REQUIREMENT_BASIS_DIFFERS_FROM_CURRENT',
+        ])
+        .nullable(),
     })
     .optional(),
   module: z.strictObject({ id: uuidSchema, title }).optional(),

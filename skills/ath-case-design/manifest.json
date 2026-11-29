@@ -1,7 +1,7 @@
 {
   "schemaVersion": "ath.skill-manifest.v1",
   "skillId": "ath-case-design",
-  "skillVersion": "0.1.12",
+  "skillVersion": "0.1.13",
   "compatibleContracts": [
     "ath.contracts.v1"
   ],
@@ -63,10 +63,10 @@
       "packages/contracts/src/ui-reviews.ts": "4c2242c2f856e5c1e11cdb30dfa7fce1be097a3acedf64cbc14d8cd770b762b2"
     },
     "currentApiContent": {
-      "sha256": "3e88f5f67410b07dc95b1d6f7ef3a797a06f439e76c2db97b2d86c86f6f8432e",
+      "sha256": "3b8546a07cbae93cb7bd797ff866c86d885f2ae240b43a50ff045e04eee1ba23",
       "component": "domain.apiCaseContentSchema",
       "sourceHashes": {
-        "packages/contracts/src/domain.ts": "5478711710bbd0682eb9b32889849c0ce2bcf88d349fb2c85245508a7c8103ec",
+        "packages/contracts/src/domain.ts": "79e610deed1b940969272f84c832e47deca5b3951300f677dc8b4f6788d77f9a",
         "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847",
         "packages/contracts/src/source-links.ts": "cb25ac787738dcd385f2fbd41dc799d9fae2ef4706ff7c479b5aae7be30ea07d",
         "packages/contracts/src/api-multipart.ts": "107b32cc86213221e49caa2008a455fbc33e0d17f7992eef368844d20f8c5017",
@@ -75,12 +75,12 @@
       }
     },
     "currentUiContent": {
-      "sha256": "51b0781c61c8cf6ce9bb5cd8c994b48ba94262e1b95009a067128f37309cf5f2",
+      "sha256": "53398b4b556a6bffcb8e61868013d4f308cf386d42ff86eecfc4fdd58b480180",
       "component": "domain.uiCaseContentSchema",
       "sourceHashes": {
-        "packages/contracts/src/domain.ts": "5478711710bbd0682eb9b32889849c0ce2bcf88d349fb2c85245508a7c8103ec",
+        "packages/contracts/src/domain.ts": "79e610deed1b940969272f84c832e47deca5b3951300f677dc8b4f6788d77f9a",
         "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847",
-        "packages/contracts/src/assets.ts": "59a621e807d20462e4ad78f9c6b9466806b22cbe8ecbd6cace07370ca7ff1a13",
+        "packages/contracts/src/assets.ts": "0617b8e7aed8efe6c495893f0ea25f9ec764081c54f728a514da09d9ecf7159c",
         "packages/contracts/src/ui-case-import.ts": "d3d0c779dda08223bda7c5c94040be6bd1faa0c0be2c25beffaebc042a235928",
         "packages/contracts/src/requirements.ts": "25a352916ac613e760847659d2bd95f704f59474cc296b35625a7a464464a3c9",
         "packages/contracts/src/source-links.ts": "cb25ac787738dcd385f2fbd41dc799d9fae2ef4706ff7c479b5aae7be30ea07d",
@@ -90,14 +90,14 @@
       }
     },
     "currentAssetAuthoring": {
-      "sha256": "e6de8c71dbf115aaa1d64d50e8c1db43aa48844388c7c3ce10616c794bd3e09b",
+      "sha256": "c200a87e8ae411a6bea6d1780b1a52a6521709bad2f373f4b68671d8caa34d35",
       "component": "assets.assetSchema",
       "sourceHashes": {
-        "packages/contracts/src/assets.ts": "59a621e807d20462e4ad78f9c6b9466806b22cbe8ecbd6cace07370ca7ff1a13",
-        "packages/contracts/src/domain.ts": "5478711710bbd0682eb9b32889849c0ce2bcf88d349fb2c85245508a7c8103ec",
+        "packages/contracts/src/assets.ts": "0617b8e7aed8efe6c495893f0ea25f9ec764081c54f728a514da09d9ecf7159c",
+        "packages/contracts/src/domain.ts": "79e610deed1b940969272f84c832e47deca5b3951300f677dc8b4f6788d77f9a",
         "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847"
       },
-      "catalogSha256": "c9fa616a610f27c12046b1757d978f449391f1133109b58334c85fe837702d55",
+      "catalogSha256": "0b91def56f0b378bc20021db3e165ef4d0fa8e6ebed40b9033168eb7f30dde77",
       "operations": [
         "get",
         "create-set",
@@ -113,12 +113,12 @@
     }
   },
   "files": {
-    "SKILL.md": "e5242cbe23ffe5f54f275e6c167a600b12dd48bc649d5380bdafad48d18f465b",
+    "SKILL.md": "7029f6b59cedbf50ccb29e979f0abd6abcadeb4542e4ebe6e9904e8455d2c4e8",
     "agents/openai.yaml": "18d77bf2fb509f9244684f84c8eeb7f22b5c53b4fbeb7967fbb5028173573cbe",
     "references/business-rules.md": "a2f65eeaad8f05c5f6f8cb18861d8ebf7fa1dd5c072c0a6701ed576cf9b8e353",
     "references/coverage.md": "1b91f6c963bb88ac1c8a93328d2cd5d4bd130233f2ee99b6e35a0b31237039a3",
     "references/ui-case-writing.md": "b775520230f892264ed83612eb0c110e96af28ce242955a34488366acafc2148",
-    "references/contracts.md": "9a5d6ad7131364e105fffe9dbc14024269dafd197606313c20ad42b300c84f70",
+    "references/contracts.md": "04bb24542ac646f82453d515aa635aee5bb596a3857617b93bf0373d1b7bc2e6",
     "references/review.md": "d5bbfd1cb5bf3dd623968d61a3f043d61ad040eabeb739a9b355c5af936ad0e9",
     "host-adapters/local.md": "d682a12b80d0998d4aaa643e289b6866441c8a5ad6ba474db02891e088131f51",
     "host-adapters/platform.md": "1d9962613045fb5fe4b9e0a7deaf3fdfdbc210b8f7711dac1da974f94ece20ba",

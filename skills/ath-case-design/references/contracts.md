@@ -4,7 +4,7 @@
 
 ## UI 用例原生工具
 
-适用于宿主实际开放并识别下列 `ath_assets` 操作时。`projectId` 在外层。按 `requirementId` 读取唯一当前资料，将实际读取的快照 ID 记为草稿的 `requirementVersionId`，与需求 ID 一起保存。首条关联资产由平台在保存事务内锁定当时的现行资料。
+适用于宿主实际开放并识别下列 `ath_assets` 操作时。`projectId` 在外层。按 `requirementId` 读取唯一当前资料，将实际读取的快照 ID 记为草稿的 `requirementVersionId`，与需求 ID 一起保存。同一需求可继续保存新版资料。资产结构归属沿用稳定 ID，用例编写依据按实际读取的快照记录。
 
 - `list-coverage-checkpoints` 读取已确认验收点。核对返回的 `id`、`rowVersion`、`scenarioId`、`source` 和 `caseIds`。依据和关联的确认需要分别成立。
 - `save-coverage-checkpoint` 仅用于经明确确认的验收点及关联。`input` 包含 `commandId`、目标类型和版本、`title`、`source`、`scenarioId`（无场景时为 null）和 `caseIds`。更新携带原 `checkpointId` 及当前 `rowVersion`。按实际回执报告变更。
@@ -40,7 +40,7 @@ API 草稿固化在 outbox 原稿，记录原场景 ID 或 null、来源说明�
 
 已有草稿节点的 existing 必须带 action:reference/revise。reference 只 GET 并核对原 revision/rowVersion/内容与归属，不为整理子用例无谓改写父级；revise 才写新修订。修改父级可能令子项评审/行基准变化，应读取实际新上下文并比较，不让工具自动把新基准套到旧草稿。UI 内容的未知字段严格拒绝，不先丢字段再提交。
 
-先把草稿、固定提交标识、payload 和 dispatching 状态写入库外 outbox，随后仅发一次。回执验证项目、kind、稳定需求、实际生成依据、层级和对象 ID；读实际 reviewState。回执 `requirementBasis.warning` 为 `REQUIREMENT_BASIS_DIFFERS_FROM_LOCKED` 时，用例已经保存，提示用户在评审核对「基于旧资料」的用例，同时保留原依据和锁定资料标识。已完成项不重复提交；局部失败不伪装全成。
+先把草稿、固定提交标识、payload 和 dispatching 状态写入库外 outbox，随后仅发一次。回执验证项目、kind、稳定需求、实际生成依据、层级和对象 ID；读实际 reviewState。回执 `requirementBasis.warning` 为 `REQUIREMENT_BASIS_DIFFERS_FROM_CURRENT` 时，用例已经保存。报出实际编写依据和当前资料版本，供测试人员核对。已完成项不重复提交。局部失败分别报告。
 
 任何断线、未知、非法回执或进程崩溃留下的 dispatching 只允许 `ath_operation_status/get`：`{op:'get',operation:'assets.create-case'或实际operation,key:原commandId}`。`submission` op 是结果提交，不用来查询资产。查不到并不能证明未发，仍 unknown；不换 key 或自动重试。真正收到原结果并核对后才恢复后续。取消仅阻止未发项，不声称回滚已完成写。
 
