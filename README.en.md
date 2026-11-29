@@ -6,8 +6,6 @@
 
 [Quick start](#quick-start) · [Hosts and boundaries](#hosts) · [Source checks and maintenance](#maintenance)
 
-<a id="quick-start"></a>
-
 ## Quick start
 
 1. **Confirm scope: ** In AITestHub, identify the project, requirement revision or authorized project-level API material, and UI/API scope.
