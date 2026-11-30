@@ -1,7 +1,7 @@
 {
   "schemaVersion": "ath.skill-manifest.v1",
   "skillId": "ath-case-design",
-  "skillVersion": "0.1.13",
+  "skillVersion": "0.1.14",
   "compatibleContracts": [
     "ath.contracts.v1"
   ],
@@ -113,11 +113,11 @@
     }
   },
   "files": {
-    "SKILL.md": "7029f6b59cedbf50ccb29e979f0abd6abcadeb4542e4ebe6e9904e8455d2c4e8",
+    "SKILL.md": "d048e7dcc8414673625945d32174abd4fbcc73ad33757d3572f6f87fe2fa70dd",
     "agents/openai.yaml": "18d77bf2fb509f9244684f84c8eeb7f22b5c53b4fbeb7967fbb5028173573cbe",
     "references/business-rules.md": "a2f65eeaad8f05c5f6f8cb18861d8ebf7fa1dd5c072c0a6701ed576cf9b8e353",
     "references/coverage.md": "1b91f6c963bb88ac1c8a93328d2cd5d4bd130233f2ee99b6e35a0b31237039a3",
-    "references/ui-case-writing.md": "b775520230f892264ed83612eb0c110e96af28ce242955a34488366acafc2148",
+    "references/ui-case-writing.md": "6916135d835fae91c7c4b39edb910679672e89f91ced98ac8d5f100443ed9e14",
     "references/contracts.md": "04bb24542ac646f82453d515aa635aee5bb596a3857617b93bf0373d1b7bc2e6",
     "references/review.md": "d5bbfd1cb5bf3dd623968d61a3f043d61ad040eabeb739a9b355c5af936ad0e9",
     "host-adapters/local.md": "d682a12b80d0998d4aaa643e289b6866441c8a5ad6ba474db02891e088131f51",
