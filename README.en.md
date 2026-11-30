@@ -1,36 +1,44 @@
 # AITestHub Case Design Skill
 
-**Turn requirements, prototypes, and project rules into evidence-backed test coverage and reviewable drafts.**
+[简体中文](README.md) · [AITestHub](https://github.com/99Like-wjj/AITestHub/blob/main/README.en.md) · [Skill instructions](skills/ath-case-design/SKILL.md)
 
-`ath-case-design` · [AITestHub](https://github.com/99Like-wjj/AITestHub) · [简体中文](README.md) · [Skill entry point](skills/ath-case-design/SKILL.md)
+[Draft a case](#quick-start) · [Host integration](#hosts) · [Source checks](#maintenance)
 
-[Quick start](#quick-start) · [Hosts and boundaries](#hosts) · [Source checks and maintenance](#maintenance)
+Give `ath-case-design` a requirement, prototype, or existing cases. It produces testable business rules, expectations a reviewer can judge independently, and questions the source leaves open. A UI case keeps its identity across drafts, review comments, and revisions so a tester can see what changed in AITestHub.
 
-## Quick start
+<a id="quick-start"></a>
 
-1. **Confirm scope: ** In AITestHub, identify the project, requirement revision or authorized project-level API material, and UI/API scope.
-2. **Draft coverage: ** Use `ath-case-design` to draft coverage with source references, business assertions, evidence needs, and open questions. It can also organize existing cases and respond to review comments.
-3. **Review in AITestHub: ** Review UI drafts in the platform. Hand API business proposals or complete native-content drafts to [API Test](https://github.com/99Like-wjj/AITestHub-ApiTest-Skill) for further work.
+## Turn one rule into reviewable assertions
 
-> Example prompt: Use `ath-case-design` to draft UI test cases for the sample project's Login V1 requirement. Show the source for each assertion and what evidence to capture. Leave execution for later.
+Suppose a requirement says that a paid order must appear as paid in both the list and the detail view. A UI case should check both views of the same order. An assertion about a particular API field needs support from the API documentation.
 
-Once a UI plan is approved, [Ego UI Test](https://github.com/99Like-wjj/AITestHub-EgoTest-Skill) runs it locally.
+| Input                                                         | What the reviewer gets                                                                                                                                                      |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Requirement V1, an order prototype, and confirmed state rules | A “View my orders” scenario with preconditions, suggested actions, business assertions, and guidance on where to capture evidence.                                          |
+| Existing cases for the feature                                | The existing scenario and case IDs carry forward. Changed content gets a revision. Expectations that lack a source are flagged for review.                                  |
+| “Does the status survive a refresh?”                          | The AI reads the saved comment. If the requirement settles the expected behavior, it adds the assertion and attaches a response to the new revision for a tester to review. |
+
+> Use `ath-case-design` to draft UI cases for Order status lookup V1. Give a source for each expectation and list the separate business questions for API coverage. Leave the drafts for my review.
+
+![Case workbench showing the status assertion after refresh, evidence guidance, and response to a review comment](docs/readme/en/ui-case-review.png)
+
+This is a local build with synthetic order data and labels translated for this guide. Select a scenario on the left, inspect the case in the center, and read comments and responses on the right.
+
+After approval, the local AI and Ego can run the UI plan. For APIs, this Skill hands off business coverage, expectations, and gaps. It can also preserve complete native API content supplied by the user as a handoff draft. The API Regression Skill authors and maintains executable request chains. [UI execution](https://github.com/99Like-wjj/AITestHub-EgoTest-Skill/blob/main/README.en.md) · [API regression](https://github.com/99Like-wjj/AITestHub-ApiTest-Skill/blob/main/README.en.md)
 
 <a id="hosts"></a>
 
-## Hosts and boundaries
+## How a host submits drafts
 
-The Skill designs coverage without executing tests or granting approval. Deterministic helpers validate and submit drafts; the AI proposes business judgments and people review them in AITestHub.
+The built-in AI or a local host uses the authorized project, requirement, and sources it actually read. For programmatic UI submission, the host supplies tool, receipt, and private workspace ports to `CaseDesignWorkflow`. The workflow validates the draft and records its submission. A full module directory uses the platform's native UI import confirmation. A tester approves the case before it can join a UI plan. [Workflow](src/workflow.ts) · [Ports](src/ports.ts)
 
-For programmatic submission, the host supplies [Tool, Result, and Workspace ports](src/ports.ts) to [CaseDesignWorkflow](src/workflow.ts). The helper validates and persists the draft ledger; it submits UI drafts only. UI drafts with a complete module directory use native import confirmation, while API content stays in a handoff draft. Copying the entry point does not provide these ports.
-
-[Local host](skills/ath-case-design/host-adapters/local.md) · [Platform adapter](skills/ath-case-design/host-adapters/platform.md) · [UI case template](skills/ath-case-design/references/ui-case-writing.md) · [Official MCP client documentation](https://github.com/99Like-wjj/AITestHub/blob/main/tooling/local-client/README.md)
+[Local host](skills/ath-case-design/host-adapters/local.md) · [Platform adapter](skills/ath-case-design/host-adapters/platform.md) · [UI case template](skills/ath-case-design/references/ui-case-writing.md) · [Review comments](skills/ath-case-design/references/review.md) · [Official MCP client](https://github.com/99Like-wjj/AITestHub/blob/main/tooling/local-client/README.md)
 
 <a id="maintenance"></a>
 
-## Source checks and maintenance
+## Building and checking the source
 
-Use the tool versions pinned in [package.json](package.json) and the committed lockfile. These commands maintain the source; they do not install the Skill into a host.
+Use the tool versions pinned in [package.json](package.json).
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
@@ -39,12 +47,6 @@ pnpm build
 pnpm check:package
 ```
 
-`pnpm check:package` verifies built rule content; it does not create or install a distribution archive.
+`pnpm check:package` verifies the built rules. To refresh the content contract, run `node scripts/project-case-content.mjs "<absolute platform source root>" UI` or use `API` for API content. For the UI asset contract, `node scripts/project-asset-contract.mjs "<absolute platform build root>"` selects the five asset operations the helper uses, their definitions, and the receipt. Preserve the original release snapshot and check the source hashes before rebuilding.
 
-To refresh a content projection, run `node scripts/project-case-content.mjs "<absolute platform source root>" UI` (or `API`), preserving the original published tool snapshot. To refresh the UI asset contract, run `node scripts/project-asset-contract.mjs "<absolute platform build root>"`. It selects the five asset operations used by the helper, their referenced definitions, and the receipt. Verify source hashes, then rebuild and check the package.
-
-Before making changes, read [AGENTS.md](AGENTS.md), the [contribution guide](CONTRIBUTING.md), [development standards](docs/development/README.md), and the [review checklist](docs/development/review-checklist.md). Run `pnpm quality:check` before committing. Source checks do not verify live host integration, permissions, or business acceptance.
-
-Keep real project material, credentials, execution evidence, and private tests out of public source.
-
-[Security](SECURITY.md) · [Source publication scope](SOURCE_PUBLICATION.md) · [MIT](LICENSE)
+Run `pnpm quality:check` before submitting changes. Keep real project materials, credentials, and evidence outside the repository. [Agent instructions](AGENTS.md) · [Contributing](CONTRIBUTING.md) · [Development standards](docs/development/README.md) · [Review checklist](docs/development/review-checklist.md) · [Security](SECURITY.md) · [Publication scope](SOURCE_PUBLICATION.md) · [MIT license](LICENSE)
