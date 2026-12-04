@@ -12,6 +12,8 @@ Give `ath-case-design` a requirement, prototype, or existing cases. It produces 
 
 Suppose a requirement says that a paid order must appear as paid in both the list and the detail view. A UI case should check both views of the same order. An assertion about a particular API field needs support from the API documentation.
 
+Give each business rule that can be judged independently its own objective. Before submitting, walk through the sample values, role, starting state, and action order against the requirement. When an account, data, or an execution condition is missing, record the gap under that objective and keep the full business expectation.
+
 | Input                                                         | What the reviewer gets                                                                                                                                                      |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Requirement V1, an order prototype, and confirmed state rules | A “View my orders” scenario with preconditions, suggested actions, business assertions, and guidance on where to capture evidence.                                          |
@@ -47,6 +49,6 @@ pnpm build
 pnpm check:package
 ```
 
-`pnpm check:package` verifies the built rules. To refresh the content contract, run `node scripts/project-case-content.mjs "<absolute platform source root>" UI` or use `API` for API content. For the UI asset contract, `node scripts/project-asset-contract.mjs "<absolute platform build root>"` selects the five asset operations the helper uses, their definitions, and the receipt. Preserve the original release snapshot and check the source hashes before rebuilding.
+`pnpm check:package` verifies the built rules. To refresh the content contract, run `node scripts/project-case-content.mjs "<absolute platform source root>" UI` or use `API` for API content. For the UI asset contract, `node scripts/project-asset-contract.mjs "<absolute platform build root>"` selects the operations the Skill uses, their definitions, and receipts. Preserve the original release snapshot and check the source hashes before rebuilding.
 
 Run `pnpm quality:check` before submitting changes. Keep real project materials, credentials, and evidence outside the repository. [Agent instructions](AGENTS.md) · [Contributing](CONTRIBUTING.md) · [Development standards](docs/development/README.md) · [Review checklist](docs/development/review-checklist.md) · [Security](SECURITY.md) · [Publication scope](SOURCE_PUBLICATION.md) · [MIT license](LICENSE)

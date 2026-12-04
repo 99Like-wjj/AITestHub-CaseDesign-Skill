@@ -12,6 +12,8 @@
 
 假设需求原文是“已支付订单在列表和详情中都显示已支付”。UI 用例应检查同一订单在两处显示的状态。接口是否返回某个字段，要另从接口资料中找依据。
 
+把能独立判定的业务规则写成独立目标。交稿前逐个用样本核对边界值、角色、初态和动作顺序，检查预期能否从需求推导。缺少账号、数据或执行条件时，在对应目标下写清缺口，保留完整的业务预期。
+
 | 交给 AI 的材料或意见                | 交回给评审人的内容                                                                                    |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | 需求 V1、订单原型、已确认的状态规则 | 一个“查询我的订单”场景，列出前置条件、参考操作、业务断言及各自的取证位置。                            |
@@ -47,6 +49,6 @@ pnpm build
 pnpm check:package
 ```
 
-`pnpm check:package` 核对构建后的规则。维护契约时，用 `node scripts/project-case-content.mjs "<absolute platform source root>" UI` 或 `API` 重新生成对应内容。维护 UI 资产契约时，用 `node scripts/project-asset-contract.mjs "<absolute platform build root>"` 提取五项所需资产操作、定义和回执。保留原发行快照，核对来源摘要后重建。
+`pnpm check:package` 核对构建后的规则。维护契约时，用 `node scripts/project-case-content.mjs "<absolute platform source root>" UI` 或 `API` 重新生成对应内容。维护 UI 资产契约时，用 `node scripts/project-asset-contract.mjs "<absolute platform build root>"` 提取实际使用的资产操作、定义和回执。保留原发行快照，核对来源摘要后重建。
 
 提交前运行 `pnpm quality:check`。真实资料、凭据和测试证据保存在仓库外。[协作约定](AGENTS.md) · [贡献指南](CONTRIBUTING.md) · [开发规范](docs/development/README.md) · [审查清单](docs/development/review-checklist.md) · [安全说明](SECURITY.md) · [源码发布范围](SOURCE_PUBLICATION.md) · [MIT 许可](LICENSE)
