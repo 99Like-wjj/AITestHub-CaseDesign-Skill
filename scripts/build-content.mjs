@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const packageMetadata = JSON.parse(
@@ -33,7 +33,7 @@ for (const [path, content] of Object.entries(contents)) {
     throw new Error(`Unfinished package file ${path}`);
   for (const match of content.matchAll(/\]\(([^)]+)\)/g))
     if (!/^https?:|^#/.test(match[1]))
-      await readFile(resolve(skillRoot, match[1]));
+      await readFile(resolve(skillRoot, dirname(path), match[1]));
 }
 const hashes = Object.fromEntries(
   Object.entries(contents).map(([path, content]) => [
