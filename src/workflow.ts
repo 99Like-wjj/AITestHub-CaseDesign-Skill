@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { outboxChecklist } from './case-checklist.js';
 import { z } from 'zod';
 import {
   CaseDesignError,
@@ -749,6 +750,24 @@ export class CaseDesignWorkflow {
       }
       return box;
     });
+  }
+  /** Keep human-readable identifiers out of immutable request payloads and receipt bytes. */
+  async readCaseChecklist(outboxId: string) {
+    return outboxChecklist(await this.read(outboxId), this.tools, this.results);
+  }
+  async submitForReview(outboxId: string) {
+    const outbox = await this.dispatch(outboxId);
+    return {
+      outbox,
+      cases: await outboxChecklist(outbox, this.tools, this.results),
+    };
+  }
+  async recoverForReview(outboxId: string) {
+    const outbox = await this.recover(outboxId);
+    return {
+      outbox,
+      cases: await outboxChecklist(outbox, this.tools, this.results),
+    };
   }
   async cancel(outboxId: string): Promise<Outbox> {
     const key = keyFor(outboxId);

@@ -130,7 +130,43 @@ assert(
   schema.properties?.requirementBasis,
   'The build must include requirement-basis receipts.',
 );
-const sourceFiles = ['assets.ts', 'domain.ts', 'base.ts'];
+const numberInput = catalog.tools.find(
+  (tool) => tool.name === 'ath_business_numbers',
+)?.inputSchema;
+assert(numberInput?.properties?.references, 'Missing official number query.');
+const { businessNumberResultSchema } = await import(
+  pathToFileURL(
+    resolve(workspace, 'dist/packages/contracts/src/business-numbers.js'),
+  ).href
+);
+const { uiCaseImportReceiptSchema } = await import(
+  pathToFileURL(
+    resolve(workspace, 'dist/packages/contracts/src/ui-case-import.js'),
+  ).href
+);
+const outputOptions = {
+  target: 'draft-2020-12',
+  unrepresentable: 'throw',
+  io: 'output',
+  reused: 'ref',
+};
+const importReceipt = z.toJSONSchema(uiCaseImportReceiptSchema, outputOptions);
+assert(
+  JSON.stringify(importReceipt).includes('"caseNumber"'),
+  'The platform build must include UI case numbers.',
+);
+const numberLookup = {
+  name: 'ath_business_numbers',
+  inputSchema: reachableDefinitions(numberInput),
+  outputSchema: z.toJSONSchema(businessNumberResultSchema, outputOptions),
+};
+const sourceFiles = [
+  'assets.ts',
+  'domain.ts',
+  'base.ts',
+  'ui-case-import.ts',
+  'business-numbers.ts',
+];
 const sourceHashes = Object.fromEntries(
   await Promise.all(
     sourceFiles.map(async (file) => [
@@ -149,6 +185,8 @@ await writeFile(
       operations,
       schema,
       toolInputSchema,
+      importReceipt,
+      numberLookup,
     },
     null,
     2,

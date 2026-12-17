@@ -2,6 +2,10 @@
 
 [简体中文](README.md) · [AITestHub](https://github.com/99Like-wjj/AITestHub/blob/main/README.en.md) · [Skill instructions](skills/ath-case-design/SKILL.md)
 
+**[Download ath-case-design 0.1.17](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/download/v0.1.17/ath-case-design-0.1.17.zip)** · [Checksums](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/tag/v0.1.17)
+
+Extract the ZIP into your host’s skills directory. Keep the entire `ath-case-design` folder, then start a new session. Track reviews and revisions by the case number returned on submission.
+
 [Draft a case](#quick-start) · [Host integration](#hosts) · [Source checks](#maintenance)
 
 Give `ath-case-design` a requirement, prototype, or existing cases. It produces testable business rules, expectations a reviewer can judge independently, and questions the source leaves open. A UI case keeps its identity across drafts, review comments, and revisions so a tester can see what changed in AITestHub.
@@ -22,9 +26,11 @@ Give each business rule that can be judged independently its own objective. Befo
 
 > Use `ath-case-design` to draft UI cases for Order status lookup V1. Give a source for each expectation and list the separate business questions for API coverage. Leave the drafts for my review.
 
-![Case workbench showing the status assertion after refresh, evidence guidance, and response to a review comment](docs/readme/en/ui-case-review.png)
+Captured in Ego on AITestHub 0.1.19. The interface is in Chinese and the project uses sample data.
 
-This is a local build with synthetic order data and labels translated for this guide. Select a scenario on the left, inspect the case in the center, and read comments and responses on the right.
+![Case review with scenarios, case numbers and steps](docs/readme/ui-case-review.png)
+
+Select a scenario on the left, inspect the case in the center, and read comments and responses on the right.
 
 After approval, the local AI and Ego can run the UI plan. For APIs, this Skill hands off business coverage, expectations, and gaps. It can also preserve complete native API content supplied by the user as a handoff draft. The API Regression Skill authors and maintains executable request chains. [UI execution](https://github.com/99Like-wjj/AITestHub-EgoTest-Skill/blob/main/README.en.md) · [API regression](https://github.com/99Like-wjj/AITestHub-ApiTest-Skill/blob/main/README.en.md)
 

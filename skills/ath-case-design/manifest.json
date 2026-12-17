@@ -1,7 +1,7 @@
 {
   "schemaVersion": "ath.skill-manifest.v1",
   "skillId": "ath-case-design",
-  "skillVersion": "0.1.16",
+  "skillVersion": "0.1.17",
   "compatibleContracts": [
     "ath.contracts.v1"
   ],
@@ -21,6 +21,7 @@
   ],
   "implemented": [
     "ui-drafts",
+    "scoped-ui-case-number-readback",
     "independent-sets-and-scenarios",
     "existing-ui-case-revisions",
     "per-opinion-notes",
@@ -90,14 +91,16 @@
       }
     },
     "currentAssetAuthoring": {
-      "sha256": "c200a87e8ae411a6bea6d1780b1a52a6521709bad2f373f4b68671d8caa34d35",
+      "sha256": "2d3a0daa85d13424b64d17909d93a9e449a528684aa3f8c2980110ba4cc61e3d",
       "component": "assets.assetSchema",
       "sourceHashes": {
-        "packages/contracts/src/assets.ts": "0617b8e7aed8efe6c495893f0ea25f9ec764081c54f728a514da09d9ecf7159c",
-        "packages/contracts/src/domain.ts": "79e610deed1b940969272f84c832e47deca5b3951300f677dc8b4f6788d77f9a",
-        "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847"
+        "packages/contracts/src/assets.ts": "927ded780a8dbec94c46312d7d0faa30baf97483e4c201645a15ddf622faa72f",
+        "packages/contracts/src/domain.ts": "276ff78b2808e06947ec3323c38b3c231478908ae824015b12231e80e271b5f2",
+        "packages/contracts/src/base.ts": "60c39d1e217288f2df33a08a2c859aa418de5893603f34699f5dc0c2e4acced9",
+        "packages/contracts/src/ui-case-import.ts": "a7f71e49edd1d339664f075dfc488280f885e5547c8d393827d2727932df1f37",
+        "packages/contracts/src/business-numbers.ts": "b65b3c772e82edb4fd22e67d1ebc6e8ecfbe612bb925f864ec769d909f34d607"
       },
-      "catalogSha256": "0b91def56f0b378bc20021db3e165ef4d0fa8e6ebed40b9033168eb7f30dde77",
+      "catalogSha256": "443da6c44bb1b32ff321a9574c8d70077edcfd604785dc90b4b5d8e7b6602b3e",
       "operations": [
         "get",
         "create-set",
@@ -109,19 +112,22 @@
         "save-directory",
         "import-preview",
         "import-ui"
+      ],
+      "readOnlyTools": [
+        "ath_business_numbers"
       ]
     }
   },
   "files": {
-    "SKILL.md": "171471e6b28f75cb5639ac6e3211dd88192e39fd08035a45a59d2b2ea0a7d4d2",
+    "SKILL.md": "e135bbcb73fcb880a2e81075aab9d195321657fddf8a4dfafe206732f5ce32d0",
     "agents/openai.yaml": "18d77bf2fb509f9244684f84c8eeb7f22b5c53b4fbeb7967fbb5028173573cbe",
-    "references/business-rules.md": "a2f65eeaad8f05c5f6f8cb18861d8ebf7fa1dd5c072c0a6701ed576cf9b8e353",
+    "references/business-rules.md": "9eb7106da979afcd1907acdf8e440e49af05d17e6d44c9f2fc6218f6a27aac0b",
     "references/coverage.md": "1b91f6c963bb88ac1c8a93328d2cd5d4bd130233f2ee99b6e35a0b31237039a3",
     "references/ui-case-writing.md": "ddd2a0cc4c96bc72d6bd53063f61c1993546872509baedf934b2776a4d64e085",
-    "references/contracts.md": "04bb24542ac646f82453d515aa635aee5bb596a3857617b93bf0373d1b7bc2e6",
-    "references/review.md": "ebbaccc8988e16cfb88dbe834afccf51118faa1abeaf64c2debed5900e9ecec0",
-    "host-adapters/local.md": "d682a12b80d0998d4aaa643e289b6866441c8a5ad6ba474db02891e088131f51",
-    "host-adapters/platform.md": "1d9962613045fb5fe4b9e0a7deaf3fdfdbc210b8f7711dac1da974f94ece20ba",
+    "references/contracts.md": "1e93c1980cb509c5022d41e52d5d4c8fe914e05db0030d1bb922c112b48fb0c5",
+    "references/review.md": "50b0b462bee3c3ceb092918ae1e61651e614617fc7c9a4a73837ad95e452e6cb",
+    "host-adapters/local.md": "7eff2d4b6aa3d8acfa09213f8f53f40edc007c7f439f4fbd1a56939aa8aac00c",
+    "host-adapters/platform.md": "8dad856c770089b6e11cc9f85afa778512e0842570f03432caef667fa4e290ca",
     "LICENSE": "2459c1991d3bae5c6185f6b7a79520093beef2aff40ef1f140258eec9ad9764e"
   }
 }

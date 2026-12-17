@@ -47,9 +47,8 @@ const publishedBytes = await readFile(
 const published = JSON.parse(publishedBytes.toString('utf8'));
 async function readContract(filename) {
   const bytes = await readFile(resolve(root, 'src', filename));
-  const { component, sourceHashes, catalogSha256, operations } = JSON.parse(
-    bytes.toString('utf8'),
-  );
+  const { component, sourceHashes, catalogSha256, operations, numberLookup } =
+    JSON.parse(bytes.toString('utf8'));
   return {
     filename,
     bytes,
@@ -59,6 +58,7 @@ async function readContract(filename) {
       sourceHashes,
       ...(catalogSha256 && { catalogSha256 }),
       ...(operations && { operations }),
+      ...(numberLookup && { readOnlyTools: [numberLookup.name] }),
     },
   };
 }
@@ -83,6 +83,7 @@ const manifest = {
   optionalCapabilities: ['official-mcp-human-confirmation'],
   implemented: [
     'ui-drafts',
+    'scoped-ui-case-number-readback',
     'independent-sets-and-scenarios',
     'existing-ui-case-revisions',
     'per-opinion-notes',

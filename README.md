@@ -2,6 +2,10 @@
 
 [English](README.en.md) · [AITestHub 平台](https://github.com/99Like-wjj/AITestHub) · [Skill 使用入口](skills/ath-case-design/SKILL.md)
 
+**[下载 ath-case-design 0.1.17 正式版](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/download/v0.1.17/ath-case-design-0.1.17.zip)** · [校验文件](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/tag/v0.1.17)
+
+将 ZIP 解压到宿主的 Skill 目录，保留完整的 `ath-case-design` 文件夹，重新打开会话。提交草稿后，按回执中的正式用例编号跟进评审和修订。
+
 [从需求写用例](#quick-start) · [宿主接入](#hosts) · [源码维护](#maintenance)
 
 给 `ath-case-design` 一份需求、原型或已有用例，它会整理出要验证的业务规则、可独立判断的预期和需要补问的问题。UI 用例的草稿、评审意见和修改说明都跟着同一条用例走，测试人员可以在平台直接比较修订。
@@ -22,9 +26,11 @@
 
 > 用 `ath-case-design` 根据订单状态查询 V1 起草 UI 用例。请注明每条预期的依据，另列 API 需要覆盖的业务问题。先交给我评审。
 
-![订单用例工作台显示刷新后的状态断言、取证参考和对评审建议的处理说明](docs/readme/ui-case-review.png)
+下图由 Ego 在 AITestHub 0.1.19 实际页面截取，使用公开演示数据。
 
-图中是本地平台界面和合成订单资料。左侧选场景，中间核对用例，右侧查看建议和回复。
+![用例评审中的场景、用例编号与测试步骤](docs/readme/ui-case-review.png)
+
+左侧选场景，中间核对用例，右侧查看建议和回复。
 
 批准后，可把 UI 计划交给本地 AI 和 Ego 执行。API 设计在这里产出业务覆盖、预期和资料缺口。已有完整的原生 API 内容也可保留为交接草稿，请求链的生成和维护由接口回归 Skill 承接。[UI 执行](https://github.com/99Like-wjj/AITestHub-EgoTest-Skill) · [API 回归](https://github.com/99Like-wjj/AITestHub-ApiTest-Skill)
 
@@ -33,6 +39,8 @@
 ## 宿主怎样提交草稿
 
 平台 AI 或本地 AI 宿主使用已授权的项目、需求和实际读过的资料。宿主要程序化提交 UI 草稿，需给 `CaseDesignWorkflow` 提供工具、回执和私有工作区端口。它校验草稿并保存提交记录，有完整模块目录时走平台的 UI 导入确认。用例批准和实际测试是后续的独立操作。[工作流实现](src/workflow.ts) · [端口定义](src/ports.ts)
+
+用 `previewUiCases` 按草稿序号预览，用 `submitForReview` 或 `recoverForReview` 取得已受理用例的正式编号。对已有提交调用 `readCaseChecklist` 只读查询。原生导入用 `importChecklist` 核对原草稿和已验证的提交回执。不同需求可各有 `UI-001`，跨需求交接附上项目和需求。编号查询失败不改变原提交结果。
 
 [本地接入](skills/ath-case-design/host-adapters/local.md) · [平台接入](skills/ath-case-design/host-adapters/platform.md) · [UI 用例写作模板](skills/ath-case-design/references/ui-case-writing.md) · [评审意见处理](skills/ath-case-design/references/review.md) · [官方 MCP 客户端](https://github.com/99Like-wjj/AITestHub/blob/main/tooling/local-client/README.md)
 

@@ -1,11 +1,13 @@
 {
   "component": "assets.assetSchema",
   "sourceHashes": {
-    "packages/contracts/src/assets.ts": "0617b8e7aed8efe6c495893f0ea25f9ec764081c54f728a514da09d9ecf7159c",
-    "packages/contracts/src/domain.ts": "79e610deed1b940969272f84c832e47deca5b3951300f677dc8b4f6788d77f9a",
-    "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847"
+    "packages/contracts/src/assets.ts": "927ded780a8dbec94c46312d7d0faa30baf97483e4c201645a15ddf622faa72f",
+    "packages/contracts/src/domain.ts": "276ff78b2808e06947ec3323c38b3c231478908ae824015b12231e80e271b5f2",
+    "packages/contracts/src/base.ts": "60c39d1e217288f2df33a08a2c859aa418de5893603f34699f5dc0c2e4acced9",
+    "packages/contracts/src/ui-case-import.ts": "a7f71e49edd1d339664f075dfc488280f885e5547c8d393827d2727932df1f37",
+    "packages/contracts/src/business-numbers.ts": "b65b3c772e82edb4fd22e67d1ebc6e8ecfbe612bb925f864ec769d909f34d607"
   },
-  "catalogSha256": "0b91def56f0b378bc20021db3e165ef4d0fa8e6ebed40b9033168eb7f30dde77",
+  "catalogSha256": "443da6c44bb1b32ff321a9574c8d70077edcfd604785dc90b4b5d8e7b6602b3e",
   "operations": [
     "get",
     "create-set",
@@ -1937,5 +1939,185 @@
         "additionalProperties": false
       }
     ]
+  },
+  "importReceipt": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "packageIndex": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "caseLocalId": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sceneLocalId": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "status": {
+                  "type": "string",
+                  "const": "accepted"
+                },
+                "sceneId": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "assetId": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "revisionId": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "caseNumber": {
+                  "type": "string",
+                  "pattern": "^UI-\\d{3,}$"
+                }
+              },
+              "required": [
+                "packageIndex",
+                "caseLocalId",
+                "sceneLocalId",
+                "status",
+                "sceneId",
+                "assetId",
+                "revisionId"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "packageIndex": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "caseLocalId": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sceneLocalId": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "status": {
+                  "type": "string",
+                  "const": "rejected"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "packageIndex",
+                "caseLocalId",
+                "sceneLocalId",
+                "status",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "__schema0": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "__schema1": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+      },
+      "__schema2": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+    }
+  },
+  "numberLookup": {
+    "name": "ath_business_numbers",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "references": {
+          "minItems": 1,
+          "maxItems": 2000,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^[A-Z]{2,10}-[0-9]{8}-[0-9]{4,}(?:-[A-Z]+-?[0-9]+)*$"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "references"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "numbers": {
+          "maxItems": 2000,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      },
+      "required": [
+        "numbers"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "__schema0": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "reference": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[A-Z]{2,10}-[0-9]{8}-[0-9]{4,}(?:-[A-Z]+-?[0-9]+)*$"
+            }
+          },
+          "required": [
+            "id",
+            "code",
+            "reference"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
   }
 }

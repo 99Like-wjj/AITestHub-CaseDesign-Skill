@@ -91,6 +91,25 @@ function branchesFor(raw: unknown, op: string): Record<string, unknown>[] {
   const wrapper = wrapperSchema.parse(raw);
   return wrapper.anyOf.flatMap((value) => branchesFor(value, op));
 }
+const numberLookupInput = z.fromJSONSchema(
+  z
+    .record(z.string(), z.unknown())
+    .parse(currentAsset.numberLookup.inputSchema),
+);
+const numberLookupOutput = z.fromJSONSchema(
+  z
+    .record(z.string(), z.unknown())
+    .parse(currentAsset.numberLookup.outputSchema),
+);
+const importReceipt = z.fromJSONSchema(
+  z.record(z.string(), z.unknown()).parse(currentAsset.importReceipt),
+);
+export function assertPublishedNumberResult(raw: unknown) {
+  numberLookupOutput.parse(raw);
+}
+export function assertPublishedImportReceipt(raw: unknown) {
+  importReceipt.parse(raw);
+}
 const asset = z.fromJSONSchema(
   currentAsset.schema as Parameters<typeof z.fromJSONSchema>[0],
 );
@@ -99,6 +118,10 @@ export function assertPublishedInput(
   name: string,
   args: Record<string, unknown>,
 ): void {
+  if (name === currentAsset.numberLookup.name) {
+    numberLookupInput.parse(args);
+    return;
+  }
   if (name === 'ath_assets') {
     const candidate = z
       .object({
