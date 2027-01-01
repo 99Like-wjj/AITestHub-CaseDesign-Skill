@@ -13,6 +13,8 @@ const paths = [
   'agents/openai.yaml',
   'references/business-rules.md',
   'references/coverage.md',
+  'references/implicit-rules.md',
+  'references/general-rule-capture.md',
   'references/ui-case-writing.md',
   'references/contracts.md',
   'references/review.md',
@@ -97,6 +99,9 @@ const manifest = {
     'requirement-module-directory',
     'verified-requirement-quotations',
     'official-mcp-ui-case-review-suggestions',
+    'implicit-rule-lenses',
+    'post-generation-general-rule-candidates',
+    'confirmed-general-rule-knowledge-write',
   ],
   outsideScope: [
     'api-executable-generation',

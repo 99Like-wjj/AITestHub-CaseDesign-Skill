@@ -1,7 +1,7 @@
 {
   "schemaVersion": "ath.skill-manifest.v1",
   "skillId": "ath-case-design",
-  "skillVersion": "0.1.17",
+  "skillVersion": "0.1.18",
   "compatibleContracts": [
     "ath.contracts.v1"
   ],
@@ -34,7 +34,10 @@
     "ui-business-assertions-and-evidence-hints",
     "requirement-module-directory",
     "verified-requirement-quotations",
-    "official-mcp-ui-case-review-suggestions"
+    "official-mcp-ui-case-review-suggestions",
+    "implicit-rule-lenses",
+    "post-generation-general-rule-candidates",
+    "confirmed-general-rule-knowledge-write"
   ],
   "outsideScope": [
     "api-executable-generation",
@@ -119,15 +122,17 @@
     }
   },
   "files": {
-    "SKILL.md": "e135bbcb73fcb880a2e81075aab9d195321657fddf8a4dfafe206732f5ce32d0",
+    "SKILL.md": "548e2ff1c16dbf91ec0bc8f9b6d10598cfbf65c594a924650b784c427f95ed0d",
     "agents/openai.yaml": "18d77bf2fb509f9244684f84c8eeb7f22b5c53b4fbeb7967fbb5028173573cbe",
     "references/business-rules.md": "9eb7106da979afcd1907acdf8e440e49af05d17e6d44c9f2fc6218f6a27aac0b",
-    "references/coverage.md": "1b91f6c963bb88ac1c8a93328d2cd5d4bd130233f2ee99b6e35a0b31237039a3",
-    "references/ui-case-writing.md": "ddd2a0cc4c96bc72d6bd53063f61c1993546872509baedf934b2776a4d64e085",
+    "references/coverage.md": "631e6882b3ad503a18259a89bbd9631e3342c1299070e556029c407360ab2591",
+    "references/implicit-rules.md": "7246a17de441873f4d0bbc584bba85417e064cdcefcf0c6b0d47bb18331cc225",
+    "references/general-rule-capture.md": "2fbe3f5df6fa0979ce38e46bd50681cbfb56eae900febcc9735bd6d6874822bc",
+    "references/ui-case-writing.md": "c59761ba042eb5fd412fef3a7fec167196f5ff32612336c7a631a5dc55541b95",
     "references/contracts.md": "1e93c1980cb509c5022d41e52d5d4c8fe914e05db0030d1bb922c112b48fb0c5",
     "references/review.md": "50b0b462bee3c3ceb092918ae1e61651e614617fc7c9a4a73837ad95e452e6cb",
-    "host-adapters/local.md": "7eff2d4b6aa3d8acfa09213f8f53f40edc007c7f439f4fbd1a56939aa8aac00c",
-    "host-adapters/platform.md": "8dad856c770089b6e11cc9f85afa778512e0842570f03432caef667fa4e290ca",
+    "host-adapters/local.md": "19435de454b0e574079f6d69dc87a96b6f58ed30a5a3dec6ca90f23b211e74f6",
+    "host-adapters/platform.md": "c2066c56d6ef1ad74080f142177d64754dcffc1fb49b13591cef10b0ff27473c",
     "LICENSE": "2459c1991d3bae5c6185f6b7a79520093beef2aff40ef1f140258eec9ad9764e"
   }
 }

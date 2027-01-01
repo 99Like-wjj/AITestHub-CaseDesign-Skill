@@ -11,3 +11,5 @@ UI 预览可调用 `previewUiCases`。确定性 helper 的 `submitForReview` 和
 WorkspacePort 用于库外受控目录保存 JSON 草稿/outbox，withExclusive 必须跨进程互斥，writeTextAtomic 必须在同目录原子替换。Node adapter 不跟随符号链接；异常退出遗留锁必须核实进程状态后由协调者处置，本库不自动抢锁再发请求。不要把运行目录指向此 repo、Skill 安装目录或参考 Skill。
 
 没有可靠人机确认交互就保持等待，不能自动填 true。文件读取/登录原型所需浏览器由当前宿主权限控制；设计 Skill 不启动 Ego 或执行测试。接口/鉴权/安装未实测必须注明。
+
+需要将通用规则沉淀到项目知识时，按[通用规则沉淀](../references/general-rule-capture.md)使用宿主已配置的官方 AITestHub MCP 实际提供的 `ath_knowledge` / `ath_knowledge_changes` 工具；先查目标子库和重复项，用户确认后再写。没有工具或写权限时保留候选并说明未保存，不另造 HTTP/鉴权或本地知识服务。

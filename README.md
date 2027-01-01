@@ -18,6 +18,8 @@
 
 把能独立判定的业务规则写成独立目标。交稿前逐个用样本核对边界值、角色、初态和动作顺序，检查预期能否从需求推导。缺少账号、数据或执行条件时，在对应目标下写清缺口，保留完整的业务预期。
 
+生成或修订用例后，若本次出现有明确来源、跨功能复用的已确认规则，Skill 会列出候选并询问是否沉淀为项目通用规则；用户未明确选择不写入。隐式规则经验只用于发现问题，没有明确依据时保留待确认问题，不写成断言。[隐式规则与设计经验](skills/ath-case-design/references/implicit-rules.md) · [通用规则沉淀](skills/ath-case-design/references/general-rule-capture.md)
+
 | 交给 AI 的材料或意见                | 交回给评审人的内容                                                                                    |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | 需求 V1、订单原型、已确认的状态规则 | 一个“查询我的订单”场景，列出前置条件、参考操作、业务断言及各自的取证位置。                            |
@@ -42,7 +44,7 @@
 
 用 `previewUiCases` 按草稿序号预览，用 `submitForReview` 或 `recoverForReview` 取得已受理用例的正式编号。对已有提交调用 `readCaseChecklist` 只读查询。原生导入用 `importChecklist` 核对原草稿和已验证的提交回执。不同需求可各有 `UI-001`，跨需求交接附上项目和需求。编号查询失败不改变原提交结果。
 
-[本地接入](skills/ath-case-design/host-adapters/local.md) · [平台接入](skills/ath-case-design/host-adapters/platform.md) · [UI 用例写作模板](skills/ath-case-design/references/ui-case-writing.md) · [评审意见处理](skills/ath-case-design/references/review.md) · [官方 MCP 客户端](https://github.com/99Like-wjj/AITestHub/blob/main/tooling/local-client/README.md)
+[本地接入](skills/ath-case-design/host-adapters/local.md) · [平台接入](skills/ath-case-design/host-adapters/platform.md) · [UI 用例写作模板](skills/ath-case-design/references/ui-case-writing.md) · [隐式规则与设计经验](skills/ath-case-design/references/implicit-rules.md) · [通用规则沉淀](skills/ath-case-design/references/general-rule-capture.md) · [评审意见处理](skills/ath-case-design/references/review.md) · [官方 MCP 客户端](https://github.com/99Like-wjj/AITestHub/blob/main/tooling/local-client/README.md)
 
 <a id="maintenance"></a>
 

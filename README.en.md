@@ -18,6 +18,8 @@ Suppose a requirement says that a paid order must appear as paid in both the lis
 
 Give each business rule that can be judged independently its own objective. Before submitting, walk through the sample values, role, starting state, and action order against the requirement. When an account, data, or an execution condition is missing, record the gap under that objective and keep the full business expectation.
 
+After generating or revising cases, if the session produced a confirmed rule that is reusable across features, the Skill lists it as a general-rule candidate and asks whether to store it in project knowledge; nothing is written without an explicit choice. The implicit-rule experience only surfaces questions: an unconfirmed rule stays an open question instead of an assertion. [Implicit rules and design experience](skills/ath-case-design/references/implicit-rules.md) · [General-rule capture](skills/ath-case-design/references/general-rule-capture.md)
+
 | Input                                                         | What the reviewer gets                                                                                                                                                      |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Requirement V1, an order prototype, and confirmed state rules | A “View my orders” scenario with preconditions, suggested actions, business assertions, and guidance on where to capture evidence.                                          |
@@ -40,7 +42,7 @@ After approval, the local AI and Ego can run the UI plan. For APIs, this Skill h
 
 The built-in AI or a local host uses the authorized project, requirement, and sources it actually read. For programmatic UI submission, the host supplies tool, receipt, and private workspace ports to `CaseDesignWorkflow`. The workflow validates the draft and records its submission. A full module directory uses the platform's native UI import confirmation. A tester approves the case before it can join a UI plan. [Workflow](src/workflow.ts) · [Ports](src/ports.ts)
 
-[Local host](skills/ath-case-design/host-adapters/local.md) · [Platform adapter](skills/ath-case-design/host-adapters/platform.md) · [UI case template](skills/ath-case-design/references/ui-case-writing.md) · [Review comments](skills/ath-case-design/references/review.md) · [Official MCP client](https://github.com/99Like-wjj/AITestHub/blob/main/tooling/local-client/README.md)
+[Local host](skills/ath-case-design/host-adapters/local.md) · [Platform adapter](skills/ath-case-design/host-adapters/platform.md) · [UI case template](skills/ath-case-design/references/ui-case-writing.md) · [Implicit rules and design experience](skills/ath-case-design/references/implicit-rules.md) · [General-rule capture](skills/ath-case-design/references/general-rule-capture.md) · [Review comments](skills/ath-case-design/references/review.md) · [Official MCP client](https://github.com/99Like-wjj/AITestHub/blob/main/tooling/local-client/README.md)
 
 <a id="maintenance"></a>
 
