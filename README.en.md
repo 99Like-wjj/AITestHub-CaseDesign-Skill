@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [AITestHub](https://github.com/99Like-wjj/AITestHub/blob/main/README.en.md) · [Skill instructions](skills/ath-case-design/SKILL.md)
 
-**[Download ath-case-design 0.1.17](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/download/v0.1.17/ath-case-design-0.1.17.zip)** · [Checksums](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/tag/v0.1.17)
+**[Download ath-case-design 0.1.18](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/download/v0.1.18/ath-case-design-0.1.18.zip)** · [Checksums](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/tag/v0.1.18)
 
 Extract the ZIP into your host’s skills directory. Keep the entire `ath-case-design` folder, then start a new session. Track reviews and revisions by the case number returned on submission.
 

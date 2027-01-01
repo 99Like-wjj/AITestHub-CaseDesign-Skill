@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [AITestHub 平台](https://github.com/99Like-wjj/AITestHub) · [Skill 使用入口](skills/ath-case-design/SKILL.md)
 
-**[下载 ath-case-design 0.1.17 正式版](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/download/v0.1.17/ath-case-design-0.1.17.zip)** · [校验文件](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/tag/v0.1.17)
+**[下载 ath-case-design 0.1.18 正式版](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/download/v0.1.18/ath-case-design-0.1.18.zip)** · [校验文件](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/releases/tag/v0.1.18)
 
 将 ZIP 解压到宿主的 Skill 目录，保留完整的 `ath-case-design` 文件夹，重新打开会话。提交草稿后，按回执中的正式用例编号跟进评审和修订。
 
